@@ -1,6 +1,13 @@
 /* The library. Newest first. Add a post here and it shows up on the site.
    video: put the YouTube, Instagram or TikTok link once the video is posted. */
 window.POSTS = [
+  { id: 'what-happens-when-ai-pays', topic: 'Payments', title: 'What happens when AI pays for something?', date: '2026-12-26', video: '',
+    body: ["When AI buys something for you, it may never see your real card.",
+      "Think about sending a kid to the store. You wouldn't hand over your whole wallet. You'd give them enough for milk and bread, and they'd bring back a receipt.",
+      "The safer payment tools work a lot like that. Say you ask your agent to buy running shoes. It finds a pair and sends you a request: this store, this price. You check it and say yes. Then it gets a card number made for that one purchase. Your real number stays hidden.",
+      "But here's the part to remember. The tool protects your card. It can't tell you if those are the right shoes, or if the price is any good. That's still your job.",
+      "So before you tap yes, check three things: the store, the item and the total."],
+    lesson: 'Give it a job and a limit, never the whole wallet.', src: [['Stripe on giving agents the ability to pay', 'https://stripe.com/blog/giving-agents-the-ability-to-pay']] },
   { id: 'the-company-behind-the-chips', topic: 'Chips', title: 'The company behind the chips', date: '2026-12-26', video: '',
     body: ["The company that made the chip in your phone probably isn't the name on your phone.",
       "A lot of famous tech companies design their chips, but they don't build them. They send the plans to someone else. For the most advanced chips, that's usually one company in Taiwan. It's called TSMC, and it makes more than 90 percent of them.",
