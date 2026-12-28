@@ -10,10 +10,25 @@ a{color:inherit;text-underline-offset:4px}.wrap{max-width:1160px;margin:auto;pad
 header .wrap{display:flex;align-items:center;gap:26px;min-height:70px}header b{font-size:25px;font-weight:600;margin-right:auto}header a{text-decoration:none;padding:10px 0}
 .hero{background:var(--sky)}.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;padding-top:60px;padding-bottom:70px}.hero .l{display:grid;gap:22px}.hero p{font-size:22px;max-width:28em}.die{width:100%;height:auto;display:block}
 .die a{cursor:pointer}.die a:hover rect,.die a:focus-visible rect{stroke:#fff;stroke-width:4}.die text{font-family:Jost,sans-serif;font-weight:600}
-.signup{max-width:460px;min-height:300px}
+.signup{max-width:460px;min-height:230px}
 .btn{font:600 19px/1.2 Jost,system-ui,sans-serif;min-height:54px;padding:15px 24px;border-radius:6px;border:0;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
 .band{padding:84px 0}.stack{display:grid;gap:26px}.lib{border-top:2px solid var(--ink)}.lib details{border-bottom:1px solid var(--line)}.lib summary{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:18px;align-items:baseline;padding:22px 0;cursor:pointer;list-style:none}.lib summary::-webkit-details-marker{display:none}.lib summary span{color:var(--cu);font-weight:500}.lib summary h3{font-size:clamp(25px,3vw,36px)}.lib .open::after{content:"Read"}.lib [open] .open::after{content:"Close"}.lib .body{display:grid;gap:16px;max-width:38em;margin:4px 0 34px 128px}.lesson{background:var(--gold);padding:18px 20px;font-size:22px;line-height:1.35;font-weight:500}
 .pay{background:#000;color:#fff}.pay .wrap{display:grid;gap:22px;justify-items:start}.pay p{font-size:22px;max-width:32em}.pay .btn{background:#D30C19}.pay :focus-visible{outline-color:#fff}
-.news{background:var(--gold)}footer{padding:36px 0 60px}footer .wrap{display:grid;gap:10px}
+.news{background:var(--sky)}.news .wrap{gap:20px}.news .wrap>p{font-size:22px}
+/* Newsletter form: MailerLite's own box, title and fonts are overridden here so it matches the site. */
+#news#news .ml-embedded *{font-family:Jost,system-ui,sans-serif!important}
+#news#news .ml-form-embedContainer,#news#news .ml-form-align-center{display:block!important;width:100%!important;text-align:left!important}
+#news#news .ml-form-embedWrapper{width:100%!important;max-width:none!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#news#news .ml-form-embedBody,#news#news .ml-form-successBody{padding:0!important}
+#news#news .ml-form-embedBody .ml-form-embedContent{display:none!important}
+#news#news .ml-form-formContent,#news#news .ml-form-fieldRow,#news#news .ml-field-group{margin:0 0 12px!important;padding:0!important;width:100%!important}
+#news#news .ml-form-embedBody input.form-control{width:100%!important;height:auto!important;min-height:60px!important;margin:0!important;padding:16px 20px!important;font-size:20px!important;color:var(--ink)!important;background:#fff!important;border:2px solid transparent!important;border-radius:14px!important;box-shadow:none!important}
+#news#news .ml-form-embedBody input.form-control::placeholder{color:var(--soft)!important;opacity:1}
+#news#news .ml-form-embedBody input.form-control:focus{border-color:var(--ink)!important;outline:0!important}
+#news#news .ml-form-recaptcha{float:none!important;margin:0 0 12px!important}
+#news#news .ml-form-embedSubmit{float:none!important;width:100%!important;margin:0!important}
+#news#news .ml-form-embedSubmit button{width:100%!important;height:auto!important;min-height:60px!important;padding:16px 24px!important;font-size:20px!important;font-weight:600!important;color:#fff!important;background:var(--ink)!important;border:0!important;border-radius:14px!important;box-shadow:none!important}
+#news#news .ml-form-successContent h4{font-size:30px!important;font-weight:600!important;line-height:1.15!important;color:var(--ink)!important;margin:0 0 8px!important}
+#news#news .ml-form-successContent p{font-size:20px!important;color:var(--ink)!important}footer{padding:36px 0 60px}footer .wrap{display:grid;gap:10px}
 @media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:40px;padding-top:34px;padding-bottom:50px}.band{padding:58px 0}.lib summary{grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}.lib summary span:first-child{grid-column:1/-1}.lib .body{margin-left:0}header{font-size:17px}header .wrap{gap:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
