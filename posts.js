@@ -41,3 +41,12 @@ window.POSTS = [
       "If it's called a three nanometer chip, why is that part sixteen? Because the number stopped being a measurement years ago. It's a name, like a shoe model. A smaller number means a newer generation, with more switches packed in."],
     lesson: "Don't just trust the number on the label. Ask what it measures.", src: [['Yahoo Tech on real chip sizes', 'https://tech.yahoo.com/computing/articles/moores-law-isnt-dead-just-000000478.html']] }
 ];
+
+/* Coming next: topic, then title. Take a line out when its lesson goes up. */
+window.NEXT = [
+  ['Chips', 'Why AI runs on game chips'],
+  ['Chips', 'Why fast chips sit and wait'],
+  ['AI', 'How AI picks the next word'],
+  ['Chips', 'Why your phone gets hot'],
+  ['Chips', 'What is ticking in your phone']
+];

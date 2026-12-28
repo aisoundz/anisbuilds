@@ -12,21 +12,20 @@ const ART = {
   'how-small-is-a-switch': '<rect width="320" height="210" fill="#4fb3e8"/><rect x="62" y="56" width="196" height="98" rx="49" fill="#2f8fc4"/><rect x="56" y="48" width="196" height="98" rx="49" fill="#10223a"/><circle cx="203" cy="97" r="38" fill="#ff7a1a"/><path d="M96 78v38" stroke="#fff" stroke-width="10" stroke-linecap="round"/>'
 };
 lib.innerHTML = window.POSTS.map((p) => `<details id="${esc(p.id)}" data-topic="${esc(p.topic)}"><summary><svg class="art" viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[p.id] || ART[p.topic] || ART.AI}</svg><span class="topic">${esc(p.topic)}</span><h3>${esc(p.title)}</h3><span class="hook">${esc(p.body[0])}</span><span class="open"></span></summary><div class="body">${p.video ? `<p><a href="${esc(p.video)}" target="_blank" rel="noopener">Watch the video</a></p>` : ''}${p.body.map((t) => `<p>${esc(t)}</p>`).join('')}<p class="lesson">${esc(p.lesson)}</p><p class="small">Source: ${p.src.map((s) => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ')}</p></div></details>`).join('');
-const topics = ['All', ...new Set(window.POSTS.map((p) => p.topic))], show = (t) => {
+const topics = [...new Set(['All', 'Chips', 'AI', 'Payments', ...window.POSTS.map((p) => p.topic)])], show = (t) => {
   for (const d of lib.children) d.hidden = t !== 'All' && d.dataset.topic !== t;
   for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.textContent === t);
 };
 $('tabs').innerHTML = topics.map((t) => `<button>${esc(t)}</button>`).join('');
 $('tabs').onclick = (e) => { if (e.target.tagName === 'BUTTON') show(e.target.textContent); };
 show('All');
-const open = () => { const d = $(decodeURIComponent(location.hash.slice(1))); if (d && d.tagName === 'DETAILS') { show('All'); d.open = true; d.scrollIntoView(); } };
-addEventListener('hashchange', open); open();
-const end = (yes) => {
-  $('ask').hidden = true; $('done').hidden = false; $('card').style.display = yes ? '' : 'none';
-  $('dt').textContent = yes ? 'Your real card stayed hidden.' : 'Nothing was bought.';
-  $('dp').textContent = yes ? 'The agent got a card number made for this one purchase. This was pretend, so no money moved.' : 'The agent has to stop when you say no. That is how it should work.';
-  $('again').focus({ preventScroll: true });
+/* #chips, #ai and so on show one topic. A lesson's id opens that lesson. */
+const open = () => {
+  const id = decodeURIComponent(location.hash.slice(1)), t = topics.find((x) => x.toLowerCase() === id), d = $(id);
+  if (t) { show(t); $('learn').scrollIntoView(); }
+  else if (d && d.tagName === 'DETAILS') { show('All'); d.open = true; d.scrollIntoView(); }
 };
-$('yes').onclick = () => end(true); $('no').onclick = () => end(false);
-$('again').onclick = () => { $('done').hidden = true; $('ask').hidden = false; $('yes').focus({ preventScroll: true }); };
+for (const a of document.querySelectorAll('.hero a[href^="#"]')) a.addEventListener('click', () => { if (a.getAttribute('href') === location.hash) open(); });
+addEventListener('hashchange', open); open();
+$('next').innerHTML = window.NEXT.map((n) => `<li>${esc(n[1])}<span>${esc(n[0])}</span></li>`).join('');
 }
