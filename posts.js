@@ -1,6 +1,14 @@
 /* The library. Newest first. Add a post here and it shows up on the site.
    video: put the YouTube, Instagram or TikTok link once the video is posted. */
 window.POSTS = [
+  { id: 'why-ai-makes-things-up', topic: 'AI', title: 'Why AI makes things up', date: '2026-12-27', video: '',
+    body: ["AI can be completely wrong and sound completely sure.",
+      "Here's why. A chatbot learned to write by predicting the next word, over and over, from a huge amount of text. It gets good at what sounds likely. Likely isn't always true.",
+      "OpenAI points to another reason. When AI is graded only on right answers, a guess might score a point. \"I don't know\" never does. So it learns to guess.",
+      "We've all met that person. You ask for directions, and they'd rather guess than say \"I don't know.\" You end up lost, and they sounded so confident.",
+      "Now picture AI helping you shop. The price or return policy it gives you could be a guess too.",
+      "So ask where the answer came from. Open the source and check it. And tell the AI it's okay to say it isn't sure."],
+    lesson: 'Sounding sure and being right are two different things.', src: [['OpenAI on why language models hallucinate', 'https://openai.com/index/why-language-models-hallucinate/']] },
   { id: 'what-happens-when-ai-pays', topic: 'Payments', title: 'What happens when AI pays for something?', date: '2026-12-26', video: '',
     body: ["When AI buys something for you, it may never see your real card.",
       "Think about sending a kid to the store. You wouldn't hand over your whole wallet. You'd give them enough for milk and bread, and they'd bring back a receipt.",
