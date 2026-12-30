@@ -86,12 +86,15 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#fff}
 </section>
 
 <style>
-#done{position:fixed;inset:0;background:#000;padding:16px;display:grid;grid-template-rows:1fr auto auto;gap:12px}
-#take{width:100%;height:100%;object-fit:contain;background:#111;border-radius:16px}
+#done{position:fixed;inset:0;background:#000;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+#done>*{flex:none}#done .shot{flex:1 1 0;min-height:0;position:relative;overflow:hidden;border-radius:16px;background:#111}
+#done header{display:flex;align-items:center;justify-content:space-between}#done h2{margin:0;font-size:22px;line-height:1.1}
+#take{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #done p{margin:0;text-align:center}
 </style>
 <section id="done" hidden aria-label="Your take">
-  <video id="take" controls playsinline></video>
+  <header><h2>Your take</h2><button id="shutTake">Close</button></header>
+  <div class="shot"><video id="take" controls playsinline></video></div>
   <p id="saveMsg" role="status">Save it before you leave this page.</p>
   <div class="go"><button id="again">Film again</button><button id="save" class="red">Save video</button></div>
 </section>
@@ -101,7 +104,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#fff}
 {
 const $=i=>document.getElementById(i), KEY='phone-prompter';
 const box=$('script'), stage=$('stage'), text=$('text'), pad=$('pad');
-let pos=0, height=1, readY=100, running=false, last=0, stream=null, rec=null, chunks=[], blob=null, url='', started=0, timer=0, lock=null, opening=false;
+let pos=0, height=1, readY=100, running=false, last=0, stream=null, rec=null, chunks=[], blob=null, kept=false, sure=false, url='', started=0, timer=0, lock=null, opening=false;
 let ear=null, mic=null, rate=1;
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 
@@ -203,7 +206,7 @@ function record(){
   rec.onstop=()=>{
     blob=new Blob(chunks,{type:rec.mimeType||type}); shut();
     if(url)URL.revokeObjectURL(url); url=URL.createObjectURL(blob); $('take').src=url;
-    $('saveMsg').textContent='Save it before you leave this page.'; $('done').hidden=false;
+    kept=sure=false; $('shutTake').textContent='Close'; $('saveMsg').textContent='Save it before you leave this page.'; $('done').hidden=false;
   };
   rec.start(1000); started=Date.now(); $('rec').hidden=false; $('rec').textContent='0:00';
   const id=setInterval(()=>{if(rec?.state!=='recording')return clearInterval(id);$('rec').textContent=clock((Date.now()-started)/1000)},250);
@@ -221,15 +224,21 @@ $('top').onclick=()=>{pos=0;draw()};
 $('back').onclick=()=>{
   if(rec?.state==='recording'){running=false;rec.stop()} else home(); // never throw a take away
 };
-$('again').onclick=film;
+$('again').onclick=()=>{$('take').pause();film()};
+function keep(){kept=true;sure=false;$('shutTake').textContent='Done'}
+function dropTake(){$('take').pause();$('take').removeAttribute('src');$('take').load();if(url)URL.revokeObjectURL(url);url='';blob=null;chunks=[]}
+$('shutTake').onclick=()=>{
+  if(!kept&&!sure){sure=true;$('shutTake').textContent='Delete take';$('saveMsg').textContent='This take is not saved. Tap Delete take to throw it away, or Save video to keep it.';return}
+  dropTake();home();
+};
 $('save').onclick=async()=>{
   const webm=blob.type.includes('webm'), name='take-'+new Date().toTimeString().slice(0,8).replace(/:/g,'-')+(webm?'.webm':'.mp4');
   const file=new File([blob],name,{type:webm?'video/webm':'video/mp4'});
   if(navigator.canShare?.({files:[file]})){
-    try{await navigator.share({files:[file]});$('saveMsg').textContent='Done. If you chose Save Video, it is in Photos.';return}
+    try{await navigator.share({files:[file]});keep();$('saveMsg').textContent='Done. If you chose Save Video, it is in Photos.';return}
     catch(e){if(e.name==='AbortError'){$('saveMsg').textContent='Not saved yet. Tap Save video, then choose Save Video.';return}}
   }
-  const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();keep();
   $('saveMsg').textContent='Sent to your downloads. Check it is there before you leave this page.';
 };
 $('clear').onclick=()=>{box.value='';show();box.focus()};
