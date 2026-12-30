@@ -22,7 +22,7 @@ button{font:inherit;font-weight:600;color:#fff;background:#262626;border:0;borde
 <style>
 #home{min-height:100%;max-width:680px;margin:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
 #home header{display:flex;align-items:center;justify-content:space-between}
-h1{font-size:26px;line-height:1.05;margin:0}
+h1{font-size:26px;line-height:1.05;margin:0}h1 small{font-size:14px;font-weight:500;color:#a3a3a3}
 #script{flex:1;min-height:220px;width:100%;resize:none;background:#171717;color:#fff;border:2px solid #333;border-radius:16px;padding:16px;font-family:inherit;font-size:18px;line-height:1.5}
 #script:focus{border-color:#fff;outline:0}
 #script::placeholder{color:#a3a3a3}
@@ -38,7 +38,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#fff}
 #len,#msg{margin:0;color:#c9c9c9;font-size:15px}#msg{color:#fff;background:#262626;border-radius:12px;padding:12px 14px}
 </style>
 <main id="home">
-  <header><h1>Teleprompter</h1><button id="clear">Clear</button></header>
+  <header><h1>Teleprompter <small>v3</small></h1><button id="clear">Clear</button></header>
   <textarea id="script" aria-label="Your script" placeholder="Tap here and paste your script"></textarea>
   <p id="len"></p>
   <div>
@@ -106,7 +106,11 @@ const $=i=>document.getElementById(i), KEY='phone-prompter';
 const box=$('script'), stage=$('stage'), text=$('text'), pad=$('pad');
 let pos=0, height=1, readY=100, running=false, last=0, stream=null, rec=null, chunks=[], blob=null, kept=false, sure=false, url='', started=0, timer=0, lock=null, opening=false;
 let ear=null, mic=null, rate=1;
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>document.hidden||r.update().catch(()=>{}))).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!$('home').hidden&&!opening)location.reload()}); // never during a take
+}
 
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.script)box.value=s.script;if(s.speed)$('speed').value=s.speed;if(s.size)$('size').value=s.size;if(s.sens)$('sens').value=s.sens;if(s.voice===false)$('voice').checked=false}catch{}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({script:box.value,speed:$('speed').value,size:$('size').value,sens:$('sens').value,voice:$('voice').checked}))}catch{}};
