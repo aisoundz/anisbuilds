@@ -41,11 +41,11 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
 #msg{margin:0;background:#262626;border-radius:12px;padding:12px 14px;font-size:15px}
 
 #stage{position:fixed;inset:0;background:#000;overflow:hidden;user-select:none;-webkit-user-select:none}
-#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:top}
-#cam.flip{transform:scaleX(-1)}
+#cam,#view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#view.flip{transform:scaleX(-1)}
 #pad{position:absolute;inset:0;touch-action:none;overflow:hidden}
-.filming #pad{background:linear-gradient(#000b,#0009 42%,#0000 62%)}
-#text{position:absolute;top:0;left:0;right:0;width:min(76%,560px);margin:auto;white-space:pre-wrap;overflow-wrap:break-word;font-weight:700;line-height:1.3;will-change:transform;text-shadow:0 1px 6px #000}
+#text{position:absolute;top:0;left:0;right:0;width:min(76%,560px);margin:auto;white-space:pre-wrap;overflow-wrap:break-word;-webkit-hyphens:manual;hyphens:manual;font-weight:700;line-height:1.3;will-change:transform;text-shadow:0 1px 6px #000}
+.filming #text{text-shadow:0 0 2px #000,0 0 5px #000,0 1px 10px #000,0 2px 22px #000c}
 #text i{font-style:normal;color:#7fd4ff}
 #mask{position:absolute;inset:0;-webkit-mask:linear-gradient(#0000 24px,#000 84px,#000 calc(100% - 270px),#0000 calc(100% - 205px));mask:linear-gradient(#0000 24px,#000 84px,#000 calc(100% - 270px),#0000 calc(100% - 205px))}
 .filming #mask{-webkit-mask:linear-gradient(#0000 24px,#000 84px,#000 44%,#0000 58%);mask:linear-gradient(#0000 24px,#000 84px,#000 44%,#0000 58%)}
@@ -86,7 +86,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
 #bar{max-width:none;grid-template-columns:1fr 1fr;gap:8px;padding-top:6px;padding-bottom:calc(8px + var(--b))}#tip{grid-column:1/-1}
 #bar button,#bar .step{min-height:42px}.step button{min-height:42px}
 #bar .main{grid-column:2}#bar #camRow[hidden]~.main{grid-column:1/-1}#stage.clean #bar{grid-template-columns:1fr}#stage.clean .main{grid-column:1}
-#text{width:min(64%,620px)}#count{font-size:110px}
+#count{font-size:110px}
 #mask,#stage.filming #mask{-webkit-mask:linear-gradient(#0000 4px,#000 22px,#000 calc(100% - 160px),#0000 calc(100% - 112px));mask:linear-gradient(#0000 4px,#000 22px,#000 calc(100% - 160px),#0000 calc(100% - 112px))}
 #stage.light #mask{-webkit-mask:linear-gradient(#0000 4px,#000 22px,#000 50%,#0000 56%);mask:linear-gradient(#0000 4px,#000 22px,#000 50%,#0000 56%)}
 #stage.live:not(.clean) #bar .main{grid-column:1/-1}
@@ -95,7 +95,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
 </head><body>
 
 <main id="home">
-  <header class="top"><h1>Teleprompter <small>v6</small></h1><div><button id="scripts">Scripts</button><button id="takes">Takes</button></div></header>
+  <header class="top"><h1>Teleprompter <small>v7</small></h1><div><button id="scripts">Scripts</button><button id="takes">Takes</button></div></header>
   <textarea id="script" aria-label="Your script" placeholder="Tap here and paste your script"></textarea>
   <div class="top"><p id="len" class="note"></p><button id="clear">Clear</button></div>
   <div>
@@ -116,7 +116,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
 </main>
 
 <section id="stage" hidden aria-label="Prompter">
-  <video id="cam" autoplay muted playsinline hidden></video>
+  <video id="cam" autoplay muted playsinline hidden></video><canvas id="view" hidden></canvas>
   <div id="pad"><div id="mask"><div id="text"></div></div><div id="cue"></div></div>
   <div id="hud"><div id="meter" hidden><b></b></div><div id="hold" hidden>Waiting for your voice</div><div id="rec" hidden></div></div>
   <div id="count" hidden></div>
@@ -169,7 +169,7 @@ if('serviceWorker' in navigator){
 const VAL=['speed','size','sens','delay','quality'], ON=['voice','studio','auto'];
 let lift=1, micId='', scripts=[];
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.script)box.value=s.script;VAL.forEach(k=>s[k]&&($(k).value=s[k]));ON.forEach(k=>typeof s[k]==='boolean'&&(k!=='voice'||s.v>=5)&&($(k).checked=s[k]));lift=+s.lift||1;micId=s.mic||'';scripts=Array.isArray(s.scripts)?s.scripts:[]}catch{}
-function store(){try{const s={v:6,script:box.value,lift,mic:micId,scripts};VAL.forEach(k=>s[k]=$(k).value);ON.forEach(k=>s[k]=$(k).checked);localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
+function store(){try{const s={v:7,script:box.value,lift,mic:micId,scripts};VAL.forEach(k=>s[k]=$(k).value);ON.forEach(k=>s[k]=$(k).checked);localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
 const CUE=/[\[(][A-Z][A-Z ,.!'-]*[\])]/g; // (PAUSE) or [SMILE]: shown in blue, not counted
 const count=()=>(box.value.replace(CUE,' ').trim().match(/\S+/g)||[]).length;
 let total=0; const words=()=>total;
@@ -186,10 +186,14 @@ function tip(m){if($('tip').textContent!==m)$('tip').textContent=m;$('tip').hidd
 
 /* ---------- scrolling ---------- */
 function draw(){text.style.transform=`translateY(${readY-pos}px)`}
+const ruler=document.createElement('canvas').getContext('2d'); let longest=[];
 function layout(){ // keep the same place in the script when size or screen changes
-  const f=pos/height; text.style.fontSize=$('size').value+'px';
+  const f=pos/height, W=stage.clientWidth, base=Math.min(W*(W>stage.clientHeight&&stage.clientHeight<521?.64:.76),560), most=Math.min(W-52,700);
+  let px=+$('size').value; ruler.font='700 100px Inter, -apple-system, system-ui, sans-serif'; const need=longest.reduce((m,x)=>Math.max(m,ruler.measureText(x).width),0)/100*1.03;
+  if(need*px>most)px=Math.max(px*.8,most/need); // a word longer than that is hyphenated instead
+  text.style.width=Math.ceil(Math.max(base,Math.min(most,need*px)))+'px'; text.style.fontSize=px+'px'; text.style.webkitHyphens=text.style.hyphens=need*px>most+1?'auto':'manual';
   const wide=stage.clientWidth>stage.clientHeight&&stage.clientHeight<521; readY=Math.round($('hud').offsetTop+stage.clientHeight*(wide?.06:.12)); height=text.offsetHeight||1; pos=f*height;
-  $('cue').style.top=readY+$('size').value*.65-10+'px'; $('cue').style.left=Math.max(4,text.offsetLeft-18)+'px'; draw();
+  $('cue').style.top=readY+px*.65-10+'px'; $('cue').style.left=Math.max(4,text.offsetLeft-18)+'px'; draw();
 }
 // Runs on the clock. If the phone draws slowly or skips frames, the script still keeps its true speed.
 function step(){
@@ -230,11 +234,11 @@ function soundDesk(ctx,src){
   input.connect(cut).connect(gain).connect(mud).connect(air).connect(comp).connect(trim).connect(stop).connect(end).connect(probe);
   let out=null; try{out=ctx.createMediaStreamDestination();out.channelCount=1;end.connect(out)}catch{}
   const a=new Float32Array(1024), rms=n=>{n.getFloatTimeDomainData(a);let s=0,p=0;for(const v of a){s+=v*v;p=Math.max(p,Math.abs(v))}return [Math.sqrt(s/a.length),p]};
-  const past=[]; let level=0, heard=-1e9, loud=-1e9, voice=0, spoke=0, prev=performance.now();
+  const past=[]; let level=0, heard=-1e9, loud=-1e9, alive=performance.now(), voice=0, spoke=0, prev=performance.now();
   const id=setInterval(()=>{
     if(ctx.state!=='running')return;
     const now=performance.now(), dt=Math.min(.2,(now-prev)/1000); prev=now;
-    const [r,p]=rms(ear); level+=(r-level)*.5; if(p>.97)loud=now;
+    const [r,p]=rms(ear); if(p>0)alive=now; level+=(r-level)*.5; if(p>.97)loud=now;
     past.push([now,level]); while(past[0][0]<now-6000)past.shift();
     const floor=Math.min(...past.map(x=>x[1])), s=+$('sens').value;
     if(level>Math.max(floor*(4.4-s*.32),.003/s)){
@@ -246,7 +250,7 @@ function soundDesk(ctx,src){
     const m=Math.max(0,Math.min(1,1+20*Math.log10(Math.max(1e-5,level*lift))/50)); $('meter').firstElementChild.style.transform=`scaleX(${m.toFixed(2)})`; $('meter').classList.toggle('hot',now-loud<600);
   },40);
   return {
-    sure:()=>spoke>1.2, talking:()=>ctx.state!=='running'||performance.now()-heard<550, quietFor:()=>performance.now()-heard, hot:()=>performance.now()-loud<2500,
+    sure:()=>spoke>1.2, dead:()=>ctx.state!=='running'||performance.now()-alive>1500, talking:()=>ctx.state!=='running'||performance.now()-alive>1500||performance.now()-heard<550, quietFor:()=>performance.now()-heard, hot:()=>performance.now()-loud<2500,
     wake:()=>ctx.state==='running'||ctx.resume().catch(()=>{}),
     track(){ // hand over the improved sound only if it is really flowing
       if(!out||ctx.state!=='running')return null; const i=rms(ear)[1], o=rms(probe)[1];
@@ -270,27 +274,34 @@ async function listMics(){
 
 /* ---------- camera ---------- */
 const camAsk=()=>{const k=$('quality').value==='4k';return {facingMode:facing,width:{ideal:k?3840:1920},height:{ideal:k?2160:1080},frameRate:{ideal:30,max:30}}};
-function putCam(){$('cam').srcObject=stream;$('cam').classList.toggle('flip',facing==='user');$('cam').play().catch(()=>{})}
+function putCam(){$('cam').srcObject=stream;$('view').classList.toggle('flip',facing==='user');$('cam').play().catch(()=>{});cancelAnimationFrame(paint);show1()}
+let paint=0, shown=-1;
+function show1(){ // copy each camera frame to a canvas we size ourselves
+  if(!stream)return; paint=requestAnimationFrame(show1);
+  const v=$('cam'), c=$('view'), w=v.videoWidth, h=v.videoHeight; if(!w||v.readyState<2||v.currentTime===shown)return; shown=v.currentTime;
+  const k=Math.min(1,1280/Math.max(w,h)), cw=Math.round(w*k), ch=Math.round(h*k); if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}
+  try{c.getContext('2d',{alpha:false}).drawImage(v,0,0,cw,ch)}catch{}
+}
 const eye=document.createElement('canvas'); eye.width=eye.height=24;
 function watch(){ // one useful hint at a time, before filming only
   clearInterval(look); look=setInterval(()=>{
     if(!stream||timer||rec)return;
     let m=''; try{const c=eye.getContext('2d',{willReadFrequently:true});c.drawImage($('cam'),0,0,24,24);const d=c.getImageData(0,0,24,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;s/=576;
       if($('cam').videoWidth&&s<78)m=stage.classList.contains('light')?'Still dark. Face a lamp or a window.':'It is dark here. Face a lamp, or tap Screen light.'}catch{}
-    if(desk?.hot())m='Too loud. Move back a little.'; tip(m);
+    if(desk?.dead())m='No sound from the microphone. Close and open the camera again.';else if(desk?.hot())m='Too loud. Move back a little.'; tip(m);
   },700);
 }
 async function awake(){try{lock=await navigator.wakeLock.request('screen');if(!navigator.standalone)$('awake').pause()}catch{if(!stream)$('awake').play().catch(()=>{})}}
 function openStage(){
   text.replaceChildren(); const src=box.value.trim(); let at=0;
   for(const m of src.matchAll(CUE)){const i=document.createElement('i');i.textContent=m[0];text.append(src.slice(at,m.index),i);at=m.index+m[0].length}
-  text.append(src.slice(at)); go('stage');
-  stage.classList.toggle('filming',!!stream); if(!stream)stage.classList.remove('light'); $('lamp').setAttribute('aria-pressed',stage.classList.contains('light')); $('cam').hidden=$('camRow').hidden=!stream; $('meter').hidden=!desk; pos=ended=0; tip(''); layout(); label();
+  text.append(src.slice(at)); longest=[...new Set(src.match(/\S+/g)||[])].sort((a,b)=>b.length-a.length).slice(0,12); go('stage');
+  stage.classList.toggle('filming',!!stream); if(!stream)stage.classList.remove('light'); $('lamp').setAttribute('aria-pressed',stage.classList.contains('light')); $('cam').hidden=$('view').hidden=$('camRow').hidden=!stream; $('meter').hidden=!desk; pos=ended=0; tip(''); layout(); label();
 }
 function shut(){
   running=false; ended=0; stopCount(); clearInterval(look); clearInterval(run); if(rec?.state==='recording'){rec.onstop=null;try{rec.stop()}catch{}} rec=null; hold(''); $('rec').hidden=true;
   desk?.stop(); desk=null; mic?.getTracks().forEach(t=>t.stop()); mic=null;
-  stream?.getTracks().forEach(t=>t.stop()); stream=null; $('cam').srcObject=null;
+  stream?.getTracks().forEach(t=>t.stop()); stream=null; cancelAnimationFrame(paint); shown=-1; $('cam').srcObject=null; $('view').width=$('view').height=1;
   lock?.release().catch(()=>{}); lock=null; $('awake').pause();
 }
 function home(){shut();go('home')}
@@ -369,6 +380,14 @@ async function tidy(raw){
   const length=async f=>await f.computeDuration()-Math.max(0,await f.getFirstTimestamp()); const [x,y]=await Promise.all([length(input),length(back)]); if(Math.abs(x-y)>.5||!(await back.getPrimaryVideoTrack())||!!(await input.getPrimaryAudioTrack())!==!!(await back.getPrimaryAudioTrack()))throw Error(`check ${x} ${y}`);
   return b.slice(0,b.size,'video/mp4');
 }
+async function hears(b){ // true, false, or null when it cannot tell
+  try{
+    const M=await import('./mediabunny-1.66.8.min.js'), out=new M.Output({format:new M.Mp4OutputFormat(),target:new M.BufferTarget()});
+    const c=await M.Conversion.init({input:new M.Input({source:new M.BlobSource(b),formats:M.ALL_FORMATS}),output:out,video:{discard:true}}); await c.execute();
+    const A=window.OfflineAudioContext||window.webkitOfflineAudioContext, d=(await new A(1,8000,8000).decodeAudioData(out.target.buffer)).getChannelData(0);
+    let top=0; for(let i=0;i<d.length;i+=2)top=Math.max(top,Math.abs(d[i])); return top>.003;
+  }catch(e){console.warn('sound check',e);return null}
+}
 function dropTake(){$('take').pause();$('take').removeAttribute('src');$('take').load();if(url)URL.revokeObjectURL(url);url='';file=null;cur=null}
 async function openTake(t,bits){
   fromList=!bits;
@@ -381,9 +400,11 @@ async function openTake(t,bits){
   if(cur!==t)return;
   const d=new Date(t.id), two=n=>String(n).padStart(2,'0');
   file=new File([b],`take-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.${webm?'webm':'mp4'}`,{type:b.type});
-  $('take').onloadedmetadata=()=>{if(cur===t&&!sure&&!t.saved&&!t.loose)$('saveMsg').textContent=`${Math.min($('take').videoWidth,$('take').videoHeight)>=2160?'4K':Math.min($('take').videoWidth,$('take').videoHeight)+'p'}, ${Math.max(1,Math.round(b.size/1e6))} MB. Kept in Takes until you save or delete it.`};
-  url=URL.createObjectURL(file); $('take').src=url; $('save').disabled=false; $('saveMsg').textContent=t.loose?LOOSE:t.saved?'You already saved this one.':'Kept in Takes until you save or delete it.';
+  $('take').onloadedmetadata=()=>{if(cur===t&&!sure&&!t.saved&&!t.loose&&t.sound!==false)$('saveMsg').textContent=`${Math.min($('take').videoWidth,$('take').videoHeight)>=2160?'4K':Math.min($('take').videoWidth,$('take').videoHeight)+'p'}, ${Math.max(1,Math.round(b.size/1e6))} MB. Kept in Takes until you save or delete it.`};
+  url=URL.createObjectURL(file); $('take').src=url; $('save').disabled=false; if(!webm&&t.sound===undefined)hears(b).then(x=>{t.sound=x;if(x===false&&cur===t){if(t.studio){$('studio').checked=false;show()}$('saveMsg').textContent=t.studio?MUTE:'This take has no sound. Check that no other app is using the microphone, then film again.'}});
+  $('saveMsg').textContent=t.loose?LOOSE:t.saved?'You already saved this one.':'Kept in Takes until you save or delete it.';
 }
+const MUTE='This take has no sound. Studio sound is now off. Please film again.';
 const LOOSE='Your phone is low on space, so this take is not kept. Save it now.';
 function kept(m,sent){if(cur){cur.safe=true;if(sent){cur.saved=Date.now();putTake(cur)}}$('shutTake').textContent='Done';$('saveMsg').textContent=m}
 $('save').onclick=async()=>{
