@@ -197,7 +197,7 @@ async function film(){
 }
 $('film').onclick=film;
 function record(){
-  const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const type=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
   chunks=[]; rec=new MediaRecorder(stream,{...(type&&{mimeType:type}),videoBitsPerSecond:1e7});
   rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   rec.onstop=()=>{
