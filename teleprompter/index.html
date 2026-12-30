@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Teleprompter</title>
+<meta name="description" content="A free, simple phone teleprompter that scrolls while you talk and films you at the same time.">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Teleprompter"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Inter;src:url(../inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:#fff;color-scheme:dark;font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button{font:inherit;font-weight:600;color:#fff;background:#262626;border:0;border-radius:14px;min-height:48px;padding:0 16px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+.red{background:#e0261b}.white{background:#fff;color:#000}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+
+<style>
+#home{min-height:100%;max-width:680px;margin:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+#home header{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:26px;line-height:1.05;margin:0}
+#script{flex:1;min-height:220px;width:100%;resize:none;background:#171717;color:#fff;border:2px solid #333;border-radius:16px;padding:16px;font-family:inherit;font-size:18px;line-height:1.5}
+#script:focus{border-color:#fff;outline:0}
+#script::placeholder{color:#a3a3a3}
+.row{display:grid;grid-template-columns:5.8em 1fr 5em;align-items:center;gap:10px;min-height:44px}
+.row output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:#fff}
+#voiceRow{display:flex;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer}
+#voiceRow small{display:block;color:#c9c9c9;font-size:14px;line-height:1.3}
+#voice{appearance:none;-webkit-appearance:none;flex:none;width:56px;height:34px;margin:0 0 0 12px;border-radius:17px;background:#404040;position:relative;cursor:pointer}
+#voice::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+#voice:checked{background:#e0261b}#voice:checked::after{transform:translateX(22px)}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:10px}.go button{min-height:58px}
+#len,#msg{margin:0;color:#c9c9c9;font-size:15px}#msg{color:#fff;background:#262626;border-radius:12px;padding:12px 14px}
+</style>
+<main id="home">
+  <header><h1>Teleprompter</h1><button id="clear">Clear</button></header>
+  <textarea id="script" aria-label="Your script" placeholder="Tap here and paste your script"></textarea>
+  <p id="len"></p>
+  <div>
+    <label class="row">Speed <input id="speed" type="range" min="60" max="260" step="5" value="140"><output id="speedO"></output></label>
+    <label class="row">Text size <input id="size" type="range" min="24" max="96" step="2" value="42"><output id="sizeO"></output></label>
+    <label id="voiceRow"><span>Follow my voice<small>Scrolls while you talk, waits when you stop</small></span><input id="voice" type="checkbox" checked></label>
+    <label class="row" id="sensRow">Sensitivity <input id="sens" type="range" min="1" max="10" step="1" value="6"><output id="sensO"></output></label>
+  </div>
+  <p id="msg" role="status" hidden></p>
+  <div class="go"><button id="read" class="white">Just read</button><button id="film" class="red">Read and film</button></div>
+</main>
+
+<style>
+#stage{position:fixed;inset:0;background:#000;overflow:hidden;user-select:none;-webkit-user-select:none}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#pad{position:absolute;inset:0;touch-action:none;overflow:hidden}
+.filming #pad{background:linear-gradient(#000b,#0009 45%,#0000 68%);bottom:0}
+#text{position:absolute;top:0;left:0;right:0;width:min(76%,560px);margin:auto;white-space:pre-wrap;overflow-wrap:break-word;font-weight:700;line-height:1.3;will-change:transform;text-shadow:0 1px 6px #000}
+#mask{position:absolute;inset:0;-webkit-mask:linear-gradient(#000 calc(100% - 210px),#0000 calc(100% - 145px));mask:linear-gradient(#000 calc(100% - 210px),#0000 calc(100% - 145px))}
+.filming #mask{-webkit-mask:linear-gradient(#000 48%,#0000 64%);mask:linear-gradient(#000 48%,#0000 64%)}
+#mode{position:absolute;left:16px;right:16px;bottom:150px;margin:0;text-align:center;font-size:15px;background:#262626;border-radius:12px;padding:10px;pointer-events:none}
+#cue{position:absolute;left:0;width:0;height:0;border:10px solid transparent;border-left-color:#ff3b30;border-right:0;transition:opacity .15s}#cue.wait{opacity:.3}
+#count{position:absolute;inset:0;display:grid;place-items:center;font-size:150px;font-weight:700;pointer-events:none;text-shadow:0 2px 20px #000}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:12px 12px 20px;display:grid;gap:10px;max-width:560px;margin:auto}
+#bar>div{display:grid;gap:10px}
+.set{grid-template-columns:1fr 1fr}.main{grid-template-columns:1fr 1.6fr 1fr}
+.step{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;background:#262626e6;border-radius:14px;text-align:center;font-size:14px;line-height:1.2}
+.step button{padding:0;font-size:24px;background:none}
+#bar .main button{padding:0 6px}
+#stage.clean .set,#stage.clean #back,#stage.clean #top{display:none}#stage.clean .main{grid-template-columns:minmax(0,200px);justify-content:center}
+#rec{position:absolute;top:10px;right:12px;background:#e0261b;border-radius:10px;padding:3px 10px;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none}
+</style>
+<section id="stage" hidden aria-label="Prompter">
+  <video id="cam" autoplay muted playsinline hidden></video>
+  <div id="pad"><div id="mask"><div id="text"></div></div><div id="cue"></div></div>
+  <p id="mode" hidden>No microphone here, so it scrolls at a steady speed.</p>
+  <div id="count" hidden></div><div id="rec" hidden></div>
+  <div id="bar">
+    <div class="set">
+      <div class="step"><button data-k="speed" data-d="-5" aria-label="Slower">−</button><span>Speed<br><b id="sp2"></b></span><button data-k="speed" data-d="5" aria-label="Faster">+</button></div>
+      <div class="step"><button data-k="size" data-d="-2" aria-label="Smaller text">−</button><span>Size<br><b id="sz2"></b></span><button data-k="size" data-d="2" aria-label="Bigger text">+</button></div>
+    </div>
+    <div class="main"><button id="back">Close</button><button id="play" class="white">Start</button><button id="top">Restart</button></div>
+  </div>
+</section>
+
+<style>
+#done{position:fixed;inset:0;background:#000;padding:16px;display:grid;grid-template-rows:1fr auto auto;gap:12px}
+#take{width:100%;height:100%;object-fit:contain;background:#111;border-radius:16px}
+#done p{margin:0;text-align:center}
+</style>
+<section id="done" hidden aria-label="Your take">
+  <video id="take" controls playsinline></video>
+  <p id="saveMsg" role="status">Save it before you leave this page.</p>
+  <div class="go"><button id="again">Film again</button><button id="save" class="red">Save video</button></div>
+</section>
+<video id="awake" playsinline loop hidden src="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAABbQbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAATiAAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAACJ10cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAATiAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAE4gAAAQAAABAAAAAAgVbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAADIABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAAHwG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAB4BzdGJsAAAAvHN0c2QAAAAAAAAAAQAAAKxhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAMmF2Y0MBZAAK/+EAF2dkAAqs2V7ARAAAAwAEAAADACg8SJZYAQAEaO+8sP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAADGAAAAxgAAAAYc3R0cwAAAAAAAAABAAAAZAAACAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAAyhjdHRzAAAAAAAAAGMAAAABAAAQAAAAAAEAACgAAAAAAQAAEAAAAAABAAAAAAAAAAEAAAgAAAAAAQAAKAAAAAABAAAQAAAAAAEAAAAAAAAAAQAACAAAAAABAAAoAAAAAAEAABAAAAAAAQAAAAAAAAABAAAIAAAAAAEAACgAAAAAAQAAEAAAAAABAAAAAAAAAAEAAAgAAAAAAQAAKAAAAAABAAAQAAAAAAEAAAAAAAAAAQAACAAAAAABAAAoAAAAAAEAABAAAAAAAQAAAAAAAAABAAAIAAAAAAEAACgAAAAAAQAAEAAAAAABAAAAAAAAAAEAAAgAAAAAAQAAKAAAAAABAAAQAAAAAAEAAAAAAAAAAQAACAAAAAABAAAoAAAAAAEAABAAAAAAAQAAAAAAAAABAAAIAAAAAAEAACgAAAAAAQAAEAAAAAABAAAAAAAAAAEAAAgAAAAAAQAAKAAAAAABAAAQAAAAAAEAAAAAAAAAAQAACAAAAAABAAAoAAAAAAEAABAAAAAAAQAAAAAAAAABAAAIAAAAAAEAACgAAAAAAQAAEAAAAAABAAAAAAAAAAEAAAgAAAAAAQAAKAAAAAABAAAQAAAAAAEAAAAAAAAAAQAACAAAAAABAAAoAAAAAAEAABAAAAAAAQAAAAAAAAABAAAIAAAAAAEAACgAAAAAAQAAEAAAAAABAAAAAAAAAAEAAAgAAAAAAQAAKAAAAAABAAAQAAAAAAEAAAAAAAAAAQAACAAAAAABAAAoAAAAAAEAABAAAAAAAQAAAAAAAAABAAAIAAAAAAEAACgAAAAAAQAAEAAAAAABAAAAAAAAAAEAAAgAAAAAAQAAKAAAAAABAAAQAAAAAAEAAAAAAAAAAQAACAAAAAABAAAoAAAAAAEAABAAAAAAAQAAAAAAAAABAAAIAAAAAAEAACgAAAAAAQAAEAAAAAABAAAAAAAAAAEAAAgAAAAAAQAAKAAAAAABAAAQAAAAAAEAAAAAAAAAAQAACAAAAAABAAAoAAAAAAEAABAAAAAAAQAAAAAAAAABAAAIAAAAAAEAACAAAAAAAgAACAAAAAAoc3RzYwAAAAAAAAACAAAAAQAAAAIAAAABAAAAAgAAAAEAAAABAAABpHN0c3oAAAAAAAAAAAAAAGQAAALRAAAADAAAAAwAAAAMAAAADAAAAA0AAAAOAAAADAAAAAwAAAANAAAADgAAAAwAAAAMAAAADQAAAA4AAAAMAAAADAAAAA0AAAAOAAAADAAAAAwAAAANAAAADgAAAAwAAAAMAAAADQAAAA4AAAAMAAAADAAAAA0AAAAOAAAADAAAAAwAAAANAAAADgAAAAwAAAAMAAAADQAAAA4AAAAMAAAADAAAAA0AAAAOAAAADAAAAAwAAAANAAAADgAAAAwAAAAMAAAADQAAAA4AAAAMAAAADAAAAA0AAAAOAAAADAAAAAwAAAANAAAADgAAAAwAAAAMAAAADQAAAA4AAAAMAAAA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AAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAVAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAZxzdGNvAAAAAAAAAGMAABndAAAZ/gAAGh4AABo6AAAaVwAAGnkAABqVAAAasQAAGtIAABrwAAAbDAAAGywAABtJAAAbZwAAG4MAABujAAAbwAAAG94AABv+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"></video>
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='phone-prompter';
+const box=$('script'), stage=$('stage'), text=$('text'), pad=$('pad');
+let pos=0, height=1, readY=100, running=false, last=0, stream=null, rec=null, chunks=[], blob=null, url='', started=0, timer=0, lock=null, opening=false;
+let ear=null, mic=null, rate=1;
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.script)box.value=s.script;if(s.speed)$('speed').value=s.speed;if(s.size)$('size').value=s.size;if(s.sens)$('sens').value=s.sens;if(s.voice===false)$('voice').checked=false}catch{}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({script:box.value,speed:$('speed').value,size:$('size').value,sens:$('sens').value,voice:$('voice').checked}))}catch{}};
+const words=()=>(box.value.trim().match(/\S+/g)||[]).length;
+const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function show(){
+  const w=words(), v=+$('speed').value;
+  $('speedO').textContent=v+' wpm'; $('sizeO').textContent=$('size').value; $('sp2').textContent=v; $('sz2').textContent=$('size').value;
+  $('len').textContent=w?`${w} ${w===1?'word':'words'}, about ${clock(Math.max(1,Math.round(w/v*60)))} to read`:'Speed is in words per minute. 140 is a natural pace.';
+  $('sensO').textContent=$('sens').value; $('sensRow').hidden=!$('voice').checked; store();
+}
+function say(m){$('msg').textContent=m;$('msg').hidden=!m}
+function draw(){text.style.transform=`translateY(${readY-pos}px)`}
+function layout(){ // keep the same place in the script when size or screen changes
+  const f=pos/height; text.style.fontSize=$('size').value+'px';
+  readY=Math.round(stage.clientHeight*.13); height=text.offsetHeight||1; pos=f*height;
+  $('cue').style.top=readY+$('size').value*.65-10+'px'; $('cue').style.left=Math.max(4,text.offsetLeft-18)+'px'; draw();
+}
+// Voice pacing: compare the voice band's loudness with the quietest moment of the last few seconds.
+function listen(ctx,src){
+  const hi=ctx.createBiquadFilter(), lo=ctx.createBiquadFilter(), an=ctx.createAnalyser();
+  hi.type='highpass';hi.frequency.value=150;lo.type='lowpass';lo.frequency.value=3500;an.fftSize=1024;
+  ctx.createMediaStreamSource(src).connect(hi).connect(lo).connect(an);
+  const buf=new Float32Array(an.fftSize), past=[]; let level=0, heard=-1e9;
+  const id=setInterval(()=>{
+    if(ctx.state!=='running')return;
+    an.getFloatTimeDomainData(buf); let sum=0; for(const v of buf)sum+=v*v;
+    level+=(Math.sqrt(sum/buf.length)-level)*.5;
+    const now=performance.now(), s=+$('sens').value; past.push([now,level]); while(past[0][0]<now-6000)past.shift();
+    const floor=Math.min(...past.map(p=>p[1]));
+    if(level>Math.max(floor*(6.5-s*.48),.016/s))heard=now;
+  },40);
+  return {talking:()=>ctx.state!=='running'||performance.now()-heard<550, wake:()=>ctx.resume().catch(()=>{}), stop(){clearInterval(id);ctx.close().catch(()=>{})}};
+}
+function newEar(){ // made inside the tap so iPhone lets it run
+  if(!$('voice').checked)return null;
+  try{const c=new (window.AudioContext||window.webkitAudioContext)();c.resume().catch(()=>{});return c}catch{return null}
+}
+function tick(t){
+  if(!running)return;
+  const dt=Math.min(.1,(t-last)/1000); last=t;
+  const go=!ear||ear.talking(); rate+=((go?1:0)-rate)*Math.min(1,dt/(go?.12:.2)); if(!go&&rate<.02)rate=0; $('cue').classList.toggle('wait',!go);
+  pos+=height/(words()/$('speed').value*60)*dt*rate;
+  if(pos>=height){pos=height;roll(false)}
+  draw(); if(running)requestAnimationFrame(tick);
+}
+function roll(on){running=on;label();if(!on)$('cue').classList.remove('wait');if(on){rate=ear?0:1;last=performance.now();requestAnimationFrame(tick)}}
+function label(){
+  const r=rec?.state==='recording';
+  $('play').textContent=timer?'Cancel':r?'Stop filming':stream?'Start filming':running?'Pause':'Start';
+  stage.classList.toggle('clean',!!r&&running);
+  $('play').className=stream?'red':'white';
+}
+function countdown(then){
+  let n=3; $('count').hidden=false; $('count').textContent=n;
+  timer=setInterval(()=>{if(--n)$('count').textContent=n;else{stopCount();then()}},1000); label();
+}
+function stopCount(){clearInterval(timer);timer=0;$('count').hidden=true}
+async function awake(){
+  try{lock=await navigator.wakeLock.request('screen')}catch{if(!stream)$('awake').play().catch(()=>{})}
+}
+function openStage(){
+  text.textContent=box.value.trim(); $('home').hidden=true; $('done').hidden=true; stage.hidden=false;
+  stage.classList.toggle('filming',!!stream); $('cam').hidden=!stream; pos=0; layout(); label();
+}
+function shut(){
+  running=false; stopCount(); if(rec?.state==='recording'){rec.onstop=null;rec.stop()} rec=null; $('rec').hidden=true;
+  ear?.stop(); ear=null; mic?.getTracks().forEach(t=>t.stop()); mic=null;
+  stream?.getTracks().forEach(t=>t.stop()); stream=null; $('cam').srcObject=null;
+  lock?.release().catch(()=>{}); lock=null; $('awake').pause(); stage.hidden=true;
+}
+function home(){shut();$('done').hidden=true;$('home').hidden=false}
+function ready(){say('');if(words())return true;say('Paste your script first.');box.focus();return false}
+
+$('read').onclick=async()=>{
+  if(!ready()||opening)return; opening=true; const ctx=newEar(); $('awake').play().catch(()=>{});awake().then(()=>{if(lock)$('awake').pause()});
+  if(ctx)try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});ear=listen(ctx,mic)}catch{ctx.close().catch(()=>{})} // no mic: steady speed
+  openStage(); $('mode').hidden=!$('voice').checked||!!ear; opening=false;
+};
+async function film(){
+  if(!ready()||opening)return; opening=true; const ctx=newEar();
+  try{
+    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw 0;
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+    $('cam').srcObject=stream; $('cam').play().catch(()=>{}); if(ctx)ear=listen(ctx,stream); awake(); openStage(); $('mode').hidden=true;
+  }catch(e){
+    if(!ear)ctx?.close().catch(()=>{}); home();
+    say(e?.name==='NotFoundError'?'No camera or microphone was found on this device.':'The camera is blocked. Allow the camera and microphone for this page, then tap Read and film again. If you opened this inside another app, open it in Safari or Chrome.');
+  }
+  opening=false;
+}
+$('film').onclick=film;
+function record(){
+  const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  chunks=[]; rec=new MediaRecorder(stream,{...(type&&{mimeType:type}),videoBitsPerSecond:1e7});
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=()=>{
+    blob=new Blob(chunks,{type:rec.mimeType||type}); shut();
+    if(url)URL.revokeObjectURL(url); url=URL.createObjectURL(blob); $('take').src=url;
+    $('saveMsg').textContent='Save it before you leave this page.'; $('done').hidden=false;
+  };
+  rec.start(1000); started=Date.now(); $('rec').hidden=false; $('rec').textContent='0:00';
+  const id=setInterval(()=>{if(rec?.state!=='recording')return clearInterval(id);$('rec').textContent=clock((Date.now()-started)/1000)},250);
+  roll(true);
+}
+$('play').onclick=()=>{
+  $('mode').hidden=true; ear?.wake();
+  if(timer){stopCount();label();return}
+  if(rec?.state==='recording'){running=false;rec.stop();return}
+  if(running){roll(false);return}
+  if(pos>=height){pos=0;draw()}
+  if(stream)countdown(record); else if(pos<1)countdown(()=>roll(true)); else roll(true);
+};
+$('top').onclick=()=>{pos=0;draw()};
+$('back').onclick=()=>{
+  if(rec?.state==='recording'){running=false;rec.stop()} else home(); // never throw a take away
+};
+$('again').onclick=film;
+$('save').onclick=async()=>{
+  const webm=blob.type.includes('webm'), name='take-'+new Date().toTimeString().slice(0,8).replace(/:/g,'-')+(webm?'.webm':'.mp4');
+  const file=new File([blob],name,{type:webm?'video/webm':'video/mp4'});
+  if(navigator.canShare?.({files:[file]})){
+    try{await navigator.share({files:[file]});$('saveMsg').textContent='Done. If you chose Save Video, it is in Photos.';return}
+    catch(e){if(e.name==='AbortError'){$('saveMsg').textContent='Not saved yet. Tap Save video, then choose Save Video.';return}}
+  }
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  $('saveMsg').textContent='Sent to your downloads. Check it is there before you leave this page.';
+};
+$('clear').onclick=()=>{box.value='';show();box.focus()};
+box.oninput=()=>{say('');show()}; $('speed').oninput=$('size').oninput=$('sens').oninput=$('voice').onchange=show;
+document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const e=$(b.dataset.k);e.value=+e.value+ +b.dataset.d;show();layout()});
+let y0=0,p0=0,moved=false,down=false,was=false;
+pad.onpointerdown=e=>{down=true;moved=false;y0=e.clientY;p0=pos;was=running;pad.setPointerCapture(e.pointerId)};
+pad.onpointermove=e=>{if(!down)return;const d=y0-e.clientY;if(!moved&&Math.abs(d)>8){moved=true;running=false}if(moved){pos=Math.max(0,Math.min(height,p0+d));draw()}};
+pad.onpointerup=()=>{if(!down)return;down=false;if(moved){if(was)roll(true)}else if(!timer&&(running||pos>0))roll(!running)};
+pad.onpointercancel=()=>{down=false;if(moved&&was)roll(true)};
+addEventListener('resize',()=>stage.hidden||layout());
+document.fonts?.ready.then(()=>stage.hidden||layout());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!stage.hidden){awake();ear?.wake()}});
+show();
+}
+</script>
+</body></html>
