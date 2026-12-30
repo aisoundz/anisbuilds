@@ -1,5 +1,5 @@
 // Always asks the site for the newest version. Uses the saved copy only when offline.
-const C='teleprompter-4', F=['./','manifest.webmanifest','icon-192.png','mediabunny-1.66.8.min.js','../inter.woff2'];
+const C='teleprompter-5', F=['./','manifest.webmanifest','icon-192.png','mediabunny-1.66.8.min.js','../inter.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const old=(await caches.keys()).filter(k=>k.startsWith('teleprompter-')&&k!==C);

@@ -46,16 +46,17 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
 .filming #pad{background:linear-gradient(#000b,#0009 42%,#0000 62%)}
 #text{position:absolute;top:0;left:0;right:0;width:min(76%,560px);margin:auto;white-space:pre-wrap;overflow-wrap:break-word;font-weight:700;line-height:1.3;will-change:transform;text-shadow:0 1px 6px #000}
 #text i{font-style:normal;color:#7fd4ff}
-#mask{position:absolute;inset:0;-webkit-mask:linear-gradient(#000 calc(100% - 210px),#0000 calc(100% - 145px));mask:linear-gradient(#000 calc(100% - 210px),#0000 calc(100% - 145px))}
-.filming #mask{-webkit-mask:linear-gradient(#000 44%,#0000 58%);mask:linear-gradient(#000 44%,#0000 58%)}
+#mask{position:absolute;inset:0;-webkit-mask:linear-gradient(#0000 24px,#000 84px,#000 calc(100% - 270px),#0000 calc(100% - 205px));mask:linear-gradient(#0000 24px,#000 84px,#000 calc(100% - 270px),#0000 calc(100% - 205px))}
+.filming #mask{-webkit-mask:linear-gradient(#0000 24px,#000 84px,#000 44%,#0000 58%);mask:linear-gradient(#0000 24px,#000 84px,#000 44%,#0000 58%)}
 #stage.light #pad{background:linear-gradient(#fff 56%,#fff0 56%)}
 #stage.light #text{color:#000;text-shadow:none}#stage.light #text i{color:#005f96}
-#stage.light #mask{-webkit-mask:linear-gradient(#000 50%,#0000 56%);mask:linear-gradient(#000 50%,#0000 56%)}
+#stage.light #mask{-webkit-mask:linear-gradient(#0000 24px,#000 84px,#000 50%,#0000 56%);mask:linear-gradient(#0000 24px,#000 84px,#000 50%,#0000 56%)}
 #cue{position:absolute;left:0;width:0;height:0;border:10px solid transparent;border-left-color:#ff3b30;border-right:0;transition:opacity .15s}#cue.wait{opacity:.3}
 #count{position:absolute;inset:0;display:grid;place-items:center;font-size:150px;font-weight:700;pointer-events:none;text-shadow:0 2px 20px #000}
 #hud{position:absolute;top:8px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 #meter{width:76px;height:10px;border-radius:5px;background:#000a;border:1px solid #fff8;overflow:hidden}
 #meter b{display:block;height:100%;background:#fff;width:100%;transform-origin:left;transform:scaleX(0)}#meter.hot b{background:#ff3b30}
+#hold{background:#000c;color:#fff;border-radius:10px;padding:3px 10px;font-size:14px}
 #rec{background:#e0261b;border-radius:10px;padding:3px 10px;font-weight:700;font-variant-numeric:tabular-nums;margin-left:auto}
 #bar{position:absolute;left:0;right:0;bottom:0;padding:12px 12px 20px;display:grid;gap:10px;max-width:560px;margin:auto}
 #tip{margin:0;justify-self:center;text-align:center;font-size:15px;line-height:1.35;background:#000d;border-radius:12px;padding:8px 14px}
@@ -64,7 +65,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
 .step{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;background:#262626e6;border-radius:14px;text-align:center;font-size:14px;line-height:1.2}
 .step button{padding:0;font-size:24px;background:none}
 #bar .main button,#bar .two>button{padding:0 6px}
-#lamp[aria-pressed=true]{background:#fff;color:#000}
+#lamp[aria-pressed=true],#paceRow [aria-pressed=true]{background:#fff;color:#000}
 #stage.clean .two,#stage.clean #back,#stage.clean #restart{display:none}
 #stage.clean .main{grid-template-columns:minmax(0,200px);justify-content:center}
 .live .two.cam{display:none}
@@ -83,14 +84,14 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
 </head><body>
 
 <main id="home">
-  <header class="top"><h1>Teleprompter <small>v4</small></h1><div><button id="scripts">Scripts</button><button id="takes">Takes</button></div></header>
+  <header class="top"><h1>Teleprompter <small>v5</small></h1><div><button id="scripts">Scripts</button><button id="takes">Takes</button></div></header>
   <textarea id="script" aria-label="Your script" placeholder="Tap here and paste your script"></textarea>
   <div class="top"><p id="len" class="note"></p><button id="clear">Clear</button></div>
   <div>
     <label class="row">Speed <input id="speed" type="range" min="60" max="260" step="5" value="140"><output id="speedO"></output></label>
     <label class="row">Text size <input id="size" type="range" min="24" max="96" step="2" value="42"><output id="sizeO"></output></label>
     <details id="more"><summary>More settings</summary>
-      <label class="sw"><span>Follow my voice<small>Scrolls while you talk, waits when you stop</small></span><input id="voice" type="checkbox" checked></label>
+      <label class="sw"><span>Follow my voice<small>Scrolls while you talk, waits when you stop</small></span><input id="voice" type="checkbox"></label>
       <label class="row" id="sensRow">Sensitivity <input id="sens" type="range" min="1" max="10" step="1" value="6"><output id="sensO"></output></label>
       <label class="sw"><span>Studio sound<small>Evens out your volume and clears up your voice</small></span><input id="studio" type="checkbox" checked></label>
       <label class="sw" id="autoRow"><span>Stop by itself<small>Ends the take 3 seconds after you finish the script</small></span><input id="auto" type="checkbox" checked></label>
@@ -106,11 +107,12 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
 <section id="stage" hidden aria-label="Prompter">
   <video id="cam" autoplay muted playsinline hidden></video>
   <div id="pad"><div id="mask"><div id="text"></div></div><div id="cue"></div></div>
-  <div id="hud"><div id="meter" hidden><b></b></div><div id="rec" hidden></div></div>
+  <div id="hud"><div id="meter" hidden><b></b></div><div id="hold" hidden>Waiting for your voice</div><div id="rec" hidden></div></div>
   <div id="count" hidden></div>
   <div id="bar">
     <p id="tip" role="status" hidden></p>
     <div class="two cam" id="camRow" hidden><button id="lamp" aria-pressed="false">Screen light</button><button id="flip">Flip camera</button></div>
+    <div class="two" id="paceRow"><button id="steady">Steady scroll</button><button id="byVoice">Follow my voice</button></div>
     <div class="two">
       <div class="step"><button data-k="speed" data-d="-5" aria-label="Slower">−</button><span>Speed<br><b id="sp2"></b></span><button data-k="speed" data-d="5" aria-label="Faster">+</button></div>
       <div class="step"><button data-k="size" data-d="-2" aria-label="Smaller text">−</button><span>Size<br><b id="sz2"></b></span><button data-k="size" data-d="2" aria-label="Bigger text">+</button></div>
@@ -155,14 +157,15 @@ if('serviceWorker' in navigator){
 /* ---------- settings ---------- */
 const VAL=['speed','size','sens','delay','quality'], ON=['voice','studio','auto'];
 let lift=1, micId='', scripts=[];
-try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.script)box.value=s.script;VAL.forEach(k=>s[k]&&($(k).value=s[k]));ON.forEach(k=>s[k]===false&&($(k).checked=false));lift=+s.lift||1;micId=s.mic||'';scripts=Array.isArray(s.scripts)?s.scripts:[]}catch{}
-function store(){try{const s={script:box.value,lift,mic:micId,scripts};VAL.forEach(k=>s[k]=$(k).value);ON.forEach(k=>s[k]=$(k).checked);localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.script)box.value=s.script;VAL.forEach(k=>s[k]&&($(k).value=s[k]));ON.forEach(k=>typeof s[k]==='boolean'&&(k!=='voice'||s.v>=5)&&($(k).checked=s[k]));lift=+s.lift||1;micId=s.mic||'';scripts=Array.isArray(s.scripts)?s.scripts:[]}catch{}
+function store(){try{const s={v:5,script:box.value,lift,mic:micId,scripts};VAL.forEach(k=>s[k]=$(k).value);ON.forEach(k=>s[k]=$(k).checked);localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
 const CUE=/[\[(][A-Z][A-Z ,.!'-]*[\])]/g; // (PAUSE) or [SMILE]: shown in blue, not counted
 const words=()=>(box.value.replace(CUE,' ').trim().match(/\S+/g)||[]).length;
 function show(){
   const w=words(), v=+$('speed').value;
   $('speedO').textContent=v+' wpm'; $('sizeO').textContent=$('size').value; $('sp2').textContent=v; $('sz2').textContent=$('size').value; $('sensO').textContent=$('sens').value;
   $('len').textContent=w?`${w} ${w===1?'word':'words'}, about ${clock(Math.max(1,Math.round(w/v*60)))}`:'140 words a minute is a natural pace.';
+  $('steady').setAttribute('aria-pressed',!$('voice').checked); $('byVoice').setAttribute('aria-pressed',$('voice').checked);
   $('sensRow').hidden=$('autoRow').hidden=!$('voice').checked; store();
 }
 function say(m){$('msg').textContent=m;$('msg').hidden=!m}
@@ -178,13 +181,13 @@ function layout(){ // keep the same place in the script when size or screen chan
 function tick(t){
   if(!running)return;
   const dt=Math.min(.1,(t-last)/1000); last=t;
-  const ok=!follow()||desk.talking(); rate+=((ok?1:0)-rate)*Math.min(1,dt/(ok?.12:.2)); if(!ok&&rate<.02)rate=0; $('cue').classList.toggle('wait',!ok);
+  const ok=!follow()||desk.talking(); rate+=((ok?1:0)-rate)*Math.min(1,dt/(ok?.12:.2)); if(!ok&&rate<.02)rate=0; $('cue').classList.toggle('wait',!ok); $('hold').hidden=ok||rate>0;
   pos+=height/(Math.max(1,words())/$('speed').value*60)*dt*rate;
   if(pos>=height){pos=height;ended=performance.now();roll(false)}
   draw(); if(running)requestAnimationFrame(tick);
 }
-const follow=()=>desk&&$('voice').checked;
-function roll(on){running=on;if(on)ended=0;label();if(!on)$('cue').classList.remove('wait');if(on){rate=follow()?0:1;last=performance.now();requestAnimationFrame(tick)}}
+const follow=()=>desk&&$('voice').checked&&desk.sure(); // until it has clearly heard you, scroll steadily
+function roll(on){running=on;if(on)ended=0;label();if(!on){$('cue').classList.remove('wait');$('hold').hidden=true}if(on){rate=follow()?0:1;last=performance.now();requestAnimationFrame(tick)}}
 function label(){
   const r=rec?.state==='recording';
   $('play').textContent=timer?'Cancel':r?'Stop filming':stream?'Start filming':running?'Pause':'Start';
@@ -218,7 +221,7 @@ function soundDesk(ctx,src){
     const [r,p]=rms(ear); level+=(r-level)*.5; if(p>.97)loud=now;
     past.push([now,level]); while(past[0][0]<now-6000)past.shift();
     const floor=Math.min(...past.map(x=>x[1])), s=+$('sens').value;
-    if(level>Math.max(floor*(6.5-s*.48),.016/s)){
+    if(level>Math.max(floor*(4.4-s*.32),.003/s)){
       heard=now; spoke+=dt; voice=voice?voice+(r*r-voice)*dt*1.2:r*r;       // average loudness of speech only
       const want=Math.max(.35,Math.min(12,.075/Math.sqrt(voice)));
       if(spoke>.6)lift*=Math.pow(10,Math.max(-8*dt,Math.min(4*dt,20*Math.log10(want/lift)))/20);
@@ -227,7 +230,7 @@ function soundDesk(ctx,src){
     const m=Math.max(0,Math.min(1,1+20*Math.log10(Math.max(1e-5,level*lift))/50)); $('meter').firstElementChild.style.transform=`scaleX(${m.toFixed(2)})`; $('meter').classList.toggle('hot',now-loud<600);
   },40);
   return {
-    talking:()=>ctx.state!=='running'||performance.now()-heard<550, quietFor:()=>performance.now()-heard, hot:()=>performance.now()-loud<2500,
+    sure:()=>spoke>1.2, talking:()=>ctx.state!=='running'||performance.now()-heard<550, quietFor:()=>performance.now()-heard, hot:()=>performance.now()-loud<2500,
     wake:()=>ctx.state==='running'||ctx.resume().catch(()=>{}),
     track(){ // hand over the improved sound only if it is really flowing
       if(!out||ctx.state!=='running')return null; const i=rms(ear)[1], o=rms(probe)[1];
@@ -396,6 +399,11 @@ $('play').onclick=()=>{
   if(pos>=height){pos=0;draw()}
   if(stream){navigator.storage?.persist?.().catch(()=>{});countdown(record)} else if(pos<1)countdown(()=>roll(true)); else roll(true);
 };
+const pace=async v=>{
+  $('voice').checked=v; show();
+  if(v&&!desk&&!stream&&!opening){opening=true;const ctx=newCtx();try{mic=await navigator.mediaDevices.getUserMedia({audio:micAsk()});desk=soundDesk(ctx,mic);$('meter').hidden=false}catch{ctx?.close().catch(()=>{});$('voice').checked=false;show();tip('No microphone here, so it scrolls at a steady speed.')}opening=false}
+};
+$('steady').onclick=()=>pace(false); $('byVoice').onclick=()=>pace(true);
 $('restart').onclick=()=>{pos=ended=0;draw()};
 $('back').onclick=()=>rec?.state==='recording'?finish():home(); // never throw a take away
 $('clear').onclick=()=>{box.value='';show();box.focus()};
