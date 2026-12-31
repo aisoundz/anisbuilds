@@ -57,3 +57,4 @@ footer .home{display:inline-block;padding:8px 0;font-size:20px;text-decoration:n
 .story{display:grid;gap:26px}.story p{font-size:clamp(20px,2.1vw,25px);line-height:1.55;max-width:34em}
 .why{background:var(--ink);color:#fff}.story .big{font:600 clamp(34px,4.8vw,60px)/1.08 Outfit,system-ui,sans-serif;letter-spacing:-.02em;color:var(--hot);max-width:14em;text-wrap:balance}
 .story .btn{font-size:17px}.nav [aria-current]{text-decoration:underline;text-decoration-thickness:2px}
+.story .end{color:var(--ink);max-width:17em;margin:14px 0 10px;font-size:clamp(30px,4vw,50px)}
