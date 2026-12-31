@@ -28,6 +28,7 @@ h1{font-size:clamp(42px,5.6vw,72px)}h2{font-size:clamp(34px,4.4vw,54px)}a{color:
 #city svg{display:block;width:100%;height:auto;max-height:620px;overflow:visible}#city text{font-family:Outfit,system-ui,sans-serif;font-weight:700}#city .b{cursor:pointer;outline-offset:4px;transition:transform .7s cubic-bezier(.2,1.2,.4,1),opacity .3s;transition-delay:var(--d)}#city.wait .b{transform:translateY(-70px);opacity:0}#city .hook{transform-origin:32px -78px;animation:hook 2.6s ease-in-out infinite alternate}@keyframes hook{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 .news{background:var(--sky)}.news .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center}.news .l{display:grid;gap:20px}.news .l p{font-size:20px;max-width:30em}.signup{min-height:230px}
 /* Newsletter form: MailerLite's own box, title and fonts are overridden here so it matches the site. */
+.news.done .wrap{grid-template-columns:minmax(0,1fr)}.news.done .signup{display:none}
 #news#news .ml-embedded *{font-family:Inter,system-ui,sans-serif!important}
 #news#news .ml-form-embedContainer,#news#news .ml-form-align-center{display:block!important;width:100%!important;text-align:left!important}
 #news#news .ml-form-embedWrapper{width:100%!important;max-width:none!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
