@@ -1,8 +1,9 @@
 /* The city. One block for each thing Anis builds, in the order he shares them. Block 1 sits in the middle and the city grows around it.
    To add one: put it at the end of BLOCKS. Give it a 'from' time and it stays hidden (crane and "Next block goes up") until then.
+   phone: a page that puts it on a phone, if it has one. Shows a second link.
    look: a drawing from LOOKS below. Leave it out to get a plain building. */
 window.BLOCKS = window.BLOCKS || [
-  { name: 'HT7 Pay', look: 'pay', tag: 'Free practice', text: 'Tell an agent what you need and set a limit. It finds real products, and you pay with practice money.', url: 'https://ht7pay.com', cta: 'Try HT7 Pay' },
+  { name: 'HT7 Pay', look: 'pay', tag: 'Free practice', text: 'Tell an agent what you need and set a limit. It finds real products, and you pay with practice money.', url: 'https://ht7pay.com', cta: 'Try HT7 Pay', phone: 'https://ht7pay.com/get' },
   { from: '2027-01-12T07:00:00-08:00', name: 'AnisBuilds Teleprompter', look: 'prompter', tag: 'Free', text: 'Film yourself on your phone while you read your script. Read it like a no-look pass.', url: '/teleprompter/#get', cta: 'Get it free' }
 ];
 {
@@ -43,7 +44,7 @@ if (done) { const lo = -3.5, hi = 4.5; for (let k = -3; k < 4; k++) under += box
 const xs = all.flatMap(([x, y]) => [P(x, y + 1)[0], P(x + 1, y)[0]]), ys = all.flatMap(([x, y]) => [P(x, y)[1] - 108, P(x + 1, y + 1)[1] + 16]);
 let x0 = Math.min(...xs) - 8, x1 = Math.max(...xs) + 8, y0 = Math.min(...ys), y1 = Math.max(...ys); if (done) { x0 -= 95; x1 += 95; y1 += 80; }
 $('city').innerHTML = `<svg viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" role="group" aria-label="A map of a small city. Each building is something Anis built.">${under}${order.map(([s, i]) => tile(s, i)).join('')}${wire}${order.map(([s, i]) => i < n ? `<g class="b" data-i="${i}" ${n < 13 ? `tabindex="0" role="button" aria-label="${B[i].name || 'Building'}"` : ''} style="--d:${Math.min(i * 90, 900)}ms">${(LOOKS[B[i].look] || LOOKS.plain)(s[0], s[1], i)}</g>` : crane(s[0], s[1])).join('')}</svg>`;
-const pick = (i) => { const b = B[i], a = $('blockLink'); $('blockName').textContent = b.name; $('blockTag').textContent = b.tag; $('blockText').textContent = b.text; a.textContent = b.cta; a.href = b.url; $('blockNo').textContent = `Block ${i + 1}`; };
+const pick = (i) => { const b = B[i], a = $('blockLink'); $('blockName').textContent = b.name; $('blockTag').textContent = b.tag; $('blockText').textContent = b.text; a.textContent = b.cta; a.href = b.url; $('blockPhone').hidden = !b.phone; if (b.phone) $('blockPhone').href = b.phone; $('blockNo').textContent = `Block ${i + 1}`; };
 if (B[n - 1].url) pick(n - 1);
 $('city').onclick = (e) => { const g = e.target.closest('.b'); if (g && B[g.dataset.i].url) pick(+g.dataset.i); };
 $('city').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { const g = e.target.closest('.b'); if (g) { e.preventDefault(); pick(+g.dataset.i); } } };
