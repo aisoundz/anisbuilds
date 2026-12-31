@@ -21,7 +21,7 @@ const ART = {
 /* Lessons keep the short topic 'AI'; people see the longer name. */
 window.POSTS = window.POSTS.filter((p) => !p.from || new Date(p.from) <= new Date());
 window.NEXT = window.NEXT.filter((n) => !window.POSTS.some((p) => p.title === n[1]));
-const name = (t) => t === 'AI' ? 'AI & Agents' : t;
+const name = (t) => t === 'AI' ? 'AI Agents' : t;
 lib.innerHTML = window.POSTS.map((p) => `<details id="${esc(p.id)}" data-topic="${esc(p.topic)}"><summary><svg class="art" viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[p.id] || ART[p.topic] || ART.AI}</svg><span class="topic">${esc(name(p.topic))}</span><h3>${esc(p.title)}</h3><span class="hook">${esc(p.body[0])}</span><span class="open"></span></summary><div class="body">${p.video ? `<p><a href="${esc(p.video)}" target="_blank" rel="noopener">Watch the video</a></p>` : ''}${p.body.map((t) => `<p>${esc(t)}</p>`).join('')}<p class="lesson">${esc(p.lesson)}</p><p class="small">Source: ${p.src.map((s) => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ')}</p></div></details>`).join('');
 const topics = [...new Set(['All', 'Chips', 'AI', 'Payments', ...window.POSTS.map((p) => p.topic)])], show = (t) => {
   for (const d of lib.children) d.hidden = t !== 'All' && d.dataset.topic !== t;
