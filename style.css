@@ -53,7 +53,7 @@ h1{font-size:clamp(42px,5.6vw,72px)}h2{font-size:clamp(34px,4.4vw,54px)}a{color:
 .follow{font-size:19px;margin-top:-12px}.follow a,.social a{font-weight:600}.social{display:flex;gap:22px}.social a{padding:10px 0}
 footer .home{display:inline-block;padding:8px 0;font-size:20px;text-decoration:none}.bar{position:sticky;top:0;z-index:10;background:var(--sky)}
 @media(max-width:760px){html{scroll-padding-top:66px}}
-.hi{background:var(--sky);padding:clamp(28px,4vw,56px) 0 clamp(48px,6vw,80px)}.hi .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(32px,5vw,72px);align-items:center}.hi .l{display:grid;gap:24px}.hi p{font-size:clamp(21px,2.2vw,27px);line-height:1.45;max-width:24em}.hi img{display:block;width:100%;height:auto;border-radius:28px}
-.story{display:grid;gap:24px}.story p{font-size:clamp(18px,1.7vw,21px);line-height:1.6;max-width:36em}
-.story .btn{font-size:17px}.nav [aria-current]{text-decoration:underline;text-decoration-thickness:2px}
-@media(max-width:760px){.hi .wrap{grid-template-columns:minmax(0,1fr)}.hi img{max-width:420px}}
+.say{background:var(--sky);display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:clamp(24px,4vw,64px);align-items:end;overflow:hidden}.say img{display:block;width:100%;max-width:760px;height:auto}.say p{align-self:center;font:600 clamp(36px,4.6vw,68px)/1.08 Outfit,system-ui,sans-serif;letter-spacing:-.02em;max-width:11em;padding:32px 24px 32px 0;text-wrap:balance}
+.bio{background:var(--pale)}.bio .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(36px,5vw,80px);align-items:start}.bio .t{display:grid;gap:20px}.bio h1{margin-bottom:10px}.bio p{font-size:clamp(18px,1.5vw,20px);line-height:1.65}.bio .acts{margin-top:10px}.bio img{display:block;width:100%;height:auto;border-radius:28px}
+.nav [aria-current]{text-decoration:underline;text-decoration-thickness:2px}
+@media(max-width:760px){.say{grid-template-columns:minmax(0,1fr);gap:8px}.say p{order:-1;padding:24px 20px 0;max-width:none;font-size:clamp(34px,9.6vw,44px)}.say img{max-width:430px}.bio .wrap{grid-template-columns:minmax(0,1fr)}.bio img{max-width:430px}}
