@@ -32,7 +32,14 @@ const open = () => {
   if (t) { show(t); $('learn').scrollIntoView(); }
   else if (d && d.tagName === 'DETAILS') { show('All'); d.open = true; d.scrollIntoView(); }
 };
-for (const a of document.querySelectorAll('.hero a[href^="#"]')) a.addEventListener('click', () => { if (a.getAttribute('href') === location.hash) open(); });
+for (const a of document.querySelectorAll('.bar a[href^="#"], .hero a[href^="#"]')) a.addEventListener('click', () => { if (a.getAttribute('href') === location.hash) open(); });
 addEventListener('hashchange', open); open();
+/* The AnisBuilds name goes back to the start of the home page: top, all lessons, none open. */
+for (const a of document.querySelectorAll('a.logo, a.home')) a.addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault(); history.pushState(null, '', '/'); show('All');
+  for (const d of lib.children) d.open = false;
+  scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+});
 $('next').innerHTML = window.NEXT.map((n) => `<li>${esc(n[1])}<span>${esc(name(n[0]))}</span></li>`).join('');
 }

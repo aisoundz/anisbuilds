@@ -1,7 +1,7 @@
 @font-face{font-family:Outfit;font-weight:100 900;font-display:swap;src:url(outfit.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(inter.woff2) format("woff2")}
 :root{color-scheme:light;--ink:#10223a;--soft:#4d5b6d;--line:#d5dee7;--sky:#4fb3e8;--pale:#e4f3fc;--hot:#ff7a1a}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{scroll-behavior:smooth;scroll-padding-top:16px}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}h1,h2,h3,.logo{font-family:Outfit,system-ui,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
 h1{font-size:clamp(42px,5.6vw,72px)}h2{font-size:clamp(34px,4.4vw,54px)}a{color:inherit;text-underline-offset:4px}
@@ -51,3 +51,5 @@ h1{font-size:clamp(42px,5.6vw,72px)}h2{font-size:clamp(34px,4.4vw,54px)}a{color:
 @media(max-width:350px){.nav{font-size:13px}.logo{font-size:18px}}
 
 .follow{font-size:19px;margin-top:-12px}.follow a,.social a{font-weight:600}.social{display:flex;gap:22px}.social a{padding:10px 0}
+.bar{position:sticky;top:0;z-index:10;background:var(--sky)}
+@media(max-width:760px){html{scroll-padding-top:66px}}
