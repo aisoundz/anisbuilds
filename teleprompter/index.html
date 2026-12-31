@@ -16,7 +16,7 @@ button,select{font:inherit;font-weight:600;color:#fff;background:#262626;border:
 button:disabled{opacity:.45}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
-h1,h2{margin:0;font-size:24px;line-height:1.05}h1{white-space:nowrap}h1 small{display:block;font-size:14px;font-weight:600;color:#c9c9c9;margin-bottom:3px}
+h1,h2{margin:0;font-size:24px;line-height:1.05}h1{white-space:nowrap}.home{color:inherit;text-decoration:none;display:inline-block;padding:12px 14px 5px 0;margin:-12px 0 -5px}h1 small{display:block;font-size:14px;font-weight:600;color:#c9c9c9;margin-bottom:3px}
 .red{background:#e0261b}.white{background:#fff;color:#000}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .top div{display:flex;gap:8px}.top div button{padding:0 13px}
@@ -98,7 +98,7 @@ h3{margin:8px 0 6px;font-size:18px;line-height:1.2}#install p+p{margin-top:6px}#
 </head><body>
 
 <main id="home">
-  <header class="top"><h1><small>AnisBuilds</small>Teleprompter</h1><div><button id="scripts">Scripts</button><button id="takes">Takes</button></div></header>
+  <header class="top"><h1><small><a class="home" href="/" aria-label="AnisBuilds home">AnisBuilds</a></small>Teleprompter</h1><div><button id="scripts">Scripts</button><button id="takes">Takes</button></div></header>
   <textarea id="script" aria-label="Your script" placeholder="Tap here and paste your script"></textarea>
   <div class="top"><p id="len" class="note"></p><button id="clear">Clear</button></div>
   <div>
@@ -112,7 +112,7 @@ h3{margin:8px 0 6px;font-size:18px;line-height:1.2}#install p+p{margin-top:6px}#
       <label class="pick"><span>Countdown</span><select id="delay"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
       <label class="pick"><span>Picture<small>4K makes much bigger files</small></span><select id="quality"><option value="hd">Full HD</option><option value="4k">4K if available</option></select></label>
       <label class="pick" id="micRow" hidden><span>Microphone</span><select id="mics"><option value="">Automatic</option></select></label>
-      <div class="pick"><span>Version 8</span><button id="help">How to use it</button></div>
+      <div class="pick"><span>Version 9</span><button id="help">How to use it</button></div>
     </details>
   </div>
   <p id="msg" role="status" hidden></p>
@@ -186,7 +186,7 @@ if('serviceWorker' in navigator){
 const VAL=['speed','size','sens','delay','quality'], ON=['voice','studio','auto'];
 let lift=1, micId='', scripts=[], fresh=true;
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');fresh=!s.v&&!s.script;if(s.script)box.value=s.script;VAL.forEach(k=>s[k]&&($(k).value=s[k]));ON.forEach(k=>typeof s[k]==='boolean'&&(k!=='voice'||s.v>=5)&&($(k).checked=s[k]));lift=+s.lift||1;micId=s.mic||'';scripts=Array.isArray(s.scripts)?s.scripts:[]}catch{}
-function store(){try{const s={v:8,script:box.value,lift,mic:micId,scripts};VAL.forEach(k=>s[k]=$(k).value);ON.forEach(k=>s[k]=$(k).checked);localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
+function store(){try{const s={v:9,script:box.value,lift,mic:micId,scripts};VAL.forEach(k=>s[k]=$(k).value);ON.forEach(k=>s[k]=$(k).checked);localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
 const CUE=/[\[(][A-Z][A-Z ,.!'-]*[\])]/g; // (PAUSE) or [SMILE]: shown in blue, not counted
 const count=()=>(box.value.replace(CUE,' ').trim().match(/\S+/g)||[]).length;
 let total=0; const words=()=>total;
