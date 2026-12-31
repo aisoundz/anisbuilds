@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The city | AnisBuilds</title>
+<meta name="description" content="A small city that grows one block at a time. Look around and leave a light.">
+<link rel="canonical" href="https://anisbuilds.com/city/"><meta property="og:title" content="The city"><meta property="og:description" content="It grows one block at a time. Come leave a light."><meta property="og:url" content="https://anisbuilds.com/city/"><meta property="og:type" content="website"><meta property="og:image" content="https://anisbuilds.com/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=59">
+<style>
+html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
+#view{flex:1;position:relative;background:#0b1a33;color:#fff;touch-action:none;cursor:grab;overflow:hidden}#view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#view::after{content:"";position:absolute;inset:auto 0 0;height:210px;background:linear-gradient(#08142600,#081426d9);pointer-events:none}
+.top{position:absolute;inset:0 0 auto;padding:26px 20px 60px;text-align:center;background:linear-gradient(#081426b3,#08142600);pointer-events:none;z-index:1}
+.top h1{font-size:clamp(30px,4.6vw,54px)}.top p{font-size:18px;margin-top:8px;color:#dcebf7;text-wrap:balance}
+.foot{position:absolute;inset:auto 0 0;padding:0 20px max(24px,env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:12px;z-index:2}
+.foot .btn.line{background:#fff;box-shadow:none}
+#tags button{position:absolute;left:0;top:0;z-index:1;font:600 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+#tags .next{background:#14294a;color:#fff;box-shadow:inset 0 0 0 2px #8fd0f2;padding:0 16px;display:inline}
+#say{position:absolute;z-index:3;left:50%;bottom:104px;transform:translateX(-50%);width:min(400px,calc(100% - 32px));background:#fff;color:var(--ink);border-radius:28px;padding:22px 24px 24px;display:grid;gap:10px;justify-items:start}
+#say h2{font-size:28px;padding-right:44px}#say .x{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:inherit}
+.none{position:absolute;inset:0;display:grid;place-content:center;gap:16px;justify-items:center;padding:24px;text-align:center}
+@media(max-width:480px){.foot .btn{flex:1;text-align:center;padding:17px 10px}}
+</style></head><body>
+<header class="bar"><div class="wrap nav"><a class="logo" href="/" aria-label="AnisBuilds home">AnisBuilds</a><a href="/#chips">Chips</a><a href="/#ai">AI Agents</a><a href="/#payments">Payments</a><a href="/city/" aria-current="page">City</a><a class="wide" href="/about/">About</a><a class="wide" href="/#news">Newsletter</a></div></header>
+<main id="view"><div class="top"><h1 id="line">Welcome to the city.</h1><p id="sub">Look around. Leave a light before you go.</p></div><div id="tags"></div><div id="say" role="status" hidden></div>
+<div class="foot"><button class="btn hot" id="leave" type="button">Leave a light</button><button class="btn line" id="out" type="button">Zoom out</button></div></main>
+<script src="three-r128.min.js"></script><script src="glow-r128.js"></script><script src="world.js?v=1"></script></body></html>
