@@ -113,9 +113,9 @@ const flow=[...Array(CN)].map((_,i)=>{const k=rnd()<.6;cars.setColorAt(i,C(k?0xf
 
 
 /* ---------- The page: look around, leave a light, zoom out ---------- */
-const KEY='anisbuilds-light';let mine=-1;try{const v=parseInt(localStorage.getItem(KEY),10);if(v>=0&&v<24)mine=v}catch{}
+const KEY='anisbuilds-light';let mine=-1,film=null;try{const v=parseInt(localStorage.getItem(KEY),10);if(v>=0&&v<24)mine=v}catch{}
 const front=[0,1,2,3,4,5,6,7,8];
-function paint(){wins.forEach((w,i)=>{const on=i==mine;w.f.material.color.set(on?0xffe2a6:0x5b2c12);w.fr.material.color.set(on?0xffb347:0x9a4a1b);w.f.scale.setScalar(on?1.08:1)});$('leave').textContent=mine<0?'Leave a light':'See my light'}
+function paint(){wins.forEach((w,i)=>{const on=i==mine||film&&i==4;w.f.material.color.set(on?0xffe2a6:0x5b2c12);w.fr.material.color.set(on?0xffb347:0x9a4a1b);w.f.scale.setScalar(on?1.08:1)});$('leave').textContent=mine<0?'Leave a light':'See my light'}
 paint();
 /* 0 world, 1 chip, 2 city, 3 the window */
 let z=calm?2:1.5,zt=2,az=0,azT=0,el=0;
@@ -137,17 +137,27 @@ function size(){W=$('view').clientWidth;H=$('view').clientHeight;cam.aspect=W/H;
 addEventListener('resize',size);
 const ptr=new Map(),box0=ren.domElement;let pinch=0;const zoom=v=>{zt=Math.max(0,Math.min(3,v));words()};
 box0.onpointerdown=e=>{hush();ptr.set(e.pointerId,[e.clientX,e.clientY]);box0.setPointerCapture(e.pointerId)};
-box0.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;if(ptr.size==1){azT-=(e.clientX-p[0])*.005;el=Math.max(-.35,Math.min(.6,el+(e.clientY-p[1])*.003))}p[0]=e.clientX;p[1]=e.clientY;if(ptr.size==2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(zt+Math.log(d/pinch)*1.3);pinch=d}};
+box0.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p||film)return;if(ptr.size==1){azT-=(e.clientX-p[0])*.005;el=Math.max(-.35,Math.min(.6,el+(e.clientY-p[1])*.003))}p[0]=e.clientX;p[1]=e.clientY;if(ptr.size==2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(zt+Math.log(d/pinch)*1.3);pinch=d}};
 box0.onpointerup=box0.onpointercancel=e=>{ptr.delete(e.pointerId);pinch=0};
-box0.addEventListener('wheel',e=>{e.preventDefault();zoom(zt-e.deltaY*.0016)},{passive:false});
+box0.addEventListener('wheel',e=>{e.preventDefault();if(film)return;zoom(zt-e.deltaY*.0016)},{passive:false});
+/* The opening. opening.mp3 is the clock: [second, zoom, words]. Your voice and the captions share these times. */
+const reel=[[0,3,''],[2.4,3,'Every city starts with a single light.'],[7.5,2,'Welcome.'],[10.4,2,'This one is just getting started.'],[13.6,2,'One building. One street. Room for everybody.'],[18.6,2,"We're going to build it together."],[21.4,2,'One light at a time.'],[24.8,2,'But look a little closer.'],[27.4,1,"We're going to build it all on one chip."],[31.5,1,'And this is it.'],[34.4,1,''],[36.4,0,'The power is you.'],[39.6,2,''],[42.2,2,'Welcome to the city.'],[46.4,2,'Now leave your light.'],[50,2,'']];
+const song=new Audio('opening.mp3');song.preload='auto';let step=-1,t0=0,quiet=false;
+const seen=()=>{try{localStorage.setItem('anisbuilds-seen','1')}catch{}};
+function play(){hush();$('door').hidden=true;film={};step=-1;quiet=false;document.body.classList.add('film');z=zt=3;az=azT=0;el=0;paint();t0=performance.now();song.currentTime=0;song.volume=1;const p=song.play();if(p)p.catch(()=>{quiet=true;t0=performance.now()});seen()}
+function finish(){if(!film)return;film=null;document.body.classList.remove('film');$('cap').classList.remove('on');zt=2;at=-1;words();paint();const v=setInterval(()=>{song.volume=Math.max(0,song.volume-.08);if(!song.volume){song.pause();clearInterval(v)}},50)}
+function roll(){const t=quiet?(performance.now()-t0)/1000:song.currentTime;let i=0;while(i+1<reel.length&&reel[i+1][0]<=t)i++;if(i!=step){step=i;zt=reel[i][1];const w=reel[i][2],c=$('cap');c.classList.remove('on');if(w)setTimeout(()=>{if(film){c.textContent=w;c.classList.add('on')}},step?160:0)}if(t>51||song.ended)finish()}
+$('enter').onclick=play;$('again').onclick=play;$('skip').onclick=finish;$('straight').onclick=()=>{$('door').hidden=true;seen()};
+let back=mine>=0;try{back=back||localStorage.getItem('anisbuilds-seen')=='1'}catch{}if(back)$('door').hidden=true;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&film)finish()});
 const v3=V(0,0,0);
-function tags(){const on=z>1.7&&z<2.4&&$('say').hidden,used=[];const put=(b,x,y,zz)=>{v3.set(x,y,zz).project(cam);const w=b.offsetWidth||90,X=(v3.x+1)/2*W-w/2,Y=(1-v3.y)/2*H-44,r=[X,Y,X+w,Y+44],ok=on&&X>6&&r[2]<W-6&&Y>100&&r[3]<H-100&&!used.some(u=>r[0]<u[2]+6&&r[2]>u[0]-6&&r[1]<u[3]+5&&r[3]>u[1]-5);b.style.visibility=ok?'visible':'hidden';if(ok){used.push(r);b.style.transform=`translate(${X}px,${Y}px)`}};
+function tags(){const on=z>1.7&&z<2.4&&$('say').hidden&&!film&&$('door').hidden,used=[];const put=(b,x,y,zz)=>{v3.set(x,y,zz).project(cam);const w=b.offsetWidth||90,X=(v3.x+1)/2*W-w/2,Y=(1-v3.y)/2*H-44,r=[X,Y,X+w,Y+44],ok=on&&X>6&&r[2]<W-6&&Y>100&&r[3]<H-100&&!used.some(u=>r[0]<u[2]+6&&r[2]>u[0]-6&&r[1]<u[3]+5&&r[3]>u[1]-5);b.style.visibility=ok?'visible':'hidden';if(ok){used.push(r);b.style.transform=`translate(${X}px,${Y}px)`}};
  for(const l of lots)if(l.tag)put(l.tag,l.g.position.x,l.top+1,l.g.position.z);put(nx,site.position.x,15,site.position.z)}
 let last=performance.now(),tm=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!calm)tm+=dt;const mv=calm?0:dt;
- z+=calm?zt-z:Math.max(-1.1*dt,Math.min(1.1*dt,(zt-z)*(1-Math.exp(-dt*2.6))));az+=(azT-az)*(1-Math.exp(-dt*5));if(!calm&&!ptr.size&&zt<2.5)azT+=dt*.012;
- const pul=.62+(z<1.6?.4:0)+.06*Math.sin(tm*2);trM.color.setHex(0xf0843a).multiplyScalar(pul);trB.color.setHex(0x6fb3e0).multiplyScalar(pul*.85);
- lights.material.opacity=.4;arcs.visible=false;jib.rotation.y=Math.sin(tm*.25)*.8-.6;
+ if(film)roll();const top=film?(zt==2&&z<1.9?.62:.3):1.1;z+=calm?zt-z:Math.max(-top*dt,Math.min(top*dt,(zt-z)*(1-Math.exp(-dt*(film?1.3:2.6)))));az+=(azT-az)*(1-Math.exp(-dt*5));if(!calm&&!ptr.size&&zt<2.5)azT+=dt*.012;
+ const pul=.62+(z<1.6?.4:0)+.06*Math.sin(tm*2)+(film&&step>=9&&step<13?.55:0);trM.color.setHex(0xf0843a).multiplyScalar(pul);trB.color.setHex(0x6fb3e0).multiplyScalar(pul*.85);
+ lights.material.opacity+=((film&&step>=11&&step<13?1:.4)-lights.material.opacity)*(1-Math.exp(-dt*2));arcs.visible=false;jib.rotation.y=Math.sin(tm*.25)*.8-.6;
  for(let i=0;i<PN;i++){const f=folk[i];f.a+=f.v*mv;if(Math.abs(f.a)>50)f.v*=-1;const x=f.h?f.a:f.c,y=f.h?f.c:f.a,b=Math.abs(Math.sin(tm*5+i))*.05;dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);dummy.position.set(x,.6+b,y);dummy.updateMatrix();body.setMatrixAt(i,dummy.matrix);dummy.position.y=1.32+b;dummy.updateMatrix();head.setMatrixAt(i,dummy.matrix)}
  body.instanceMatrix.needsUpdate=head.instanceMatrix.needsUpdate=true;
  for(let i=0;i<CN;i++){const f=flow[i];f.a+=f.v*mv;if(f.a>61)f.a=-61;if(f.a<-61)f.a=61;dummy.position.set(f.h?f.a:f.c,.3,f.h?f.c:f.a);dummy.rotation.set(0,f.h?0:Math.PI/2,0);dummy.scale.setScalar(1);dummy.updateMatrix();cars.setMatrixAt(i,dummy.matrix)}cars.instanceMatrix.needsUpdate=true;
