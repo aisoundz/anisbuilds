@@ -2,6 +2,34 @@
    from: optional. The lesson stays hidden, and its title stays in "Coming next", until this time. Use it to match a video.
    video: put the YouTube, Instagram or TikTok link once the video is posted. */
 window.POSTS = [
+  { id: 'how-ai-makes-a-video', topic: 'AI', title: 'How AI makes a video', date: '2027-01-08', from: '2027-01-08T12:00:00-08:00', video: '',
+    body: ["Most AI videos start as static, like an old TV with no signal.",
+      "The AI cleans up a little of that static, then a little more. After enough passes, there's somebody walking down the street. Engineers call it diffusion.",
+      "So how does it know what to clean up? Picture some old game film, so blurry you can barely see it. I'd still know it's a jump shot, because I've seen a million of them. The AI learned from a whole lot of videos, so it can guess what the static is supposed to be.",
+      "It takes a lot of work. Five seconds of HD video is about 120 pictures, and each one has about 2 million dots. They all have to match, too. If a jersey changes color at half court, you know it's fake.",
+      "So most tools shrink the video down first, do the cleaning on the small version, then blow it back up. Even then, it's a big job for a chip. That's why most AI videos get made on big computers far away, not on your phone."],
+    lesson: "You don't have to start with something good. You have to keep cleaning it up.", src: [['MIT Technology Review on how AI makes video', 'https://www.technologyreview.com/2025/09/12/1123562/how-do-ai-models-generate-videos/'], ['Runway on how AI video works', 'https://runway.com/resources/how-ai-video-generation-works']] },
+  { id: 'the-chip-that-hides-your-card-number', topic: 'Payments', title: 'The chip that hides your card number', date: '2027-01-07', from: '2027-01-07T12:00:00-08:00', video: '',
+    body: ["When you pay with your iPhone, the store never gets your real card number.",
+      "When you add a card to Apple Pay, your bank or card company makes a different number just for that phone. That number is locked in its own chip, called the Secure Element. Apple says your full card number isn't kept on the phone at all.",
+      "Then every time you pay, the phone sends that stand-in number with a security code made for that one purchase.",
+      "Think of a jersey number. The scorekeeper writes down 23, and that's all he needs. He doesn't need your home address to count the bucket.",
+      "Some Android phones do this another way, but the idea is the same: share what the store needs, and keep the rest."],
+    lesson: "The safest way to protect something is to never hand it over.", src: [['Apple on paying with Apple Pay', 'https://support.apple.com/guide/security/secfbd5c0e54/web'], ['Apple on adding a card', 'https://support.apple.com/en-kz/guide/security-pdf/sec0f005981a/web']] },
+  { id: 'the-computer-in-your-card', topic: 'Payments', title: 'The computer in your card', date: '2027-01-06', from: '2027-01-06T12:00:00-08:00', video: '',
+    body: ["You've got a tiny computer in your wallet, and it has no battery.",
+      "It's your bank card. See that little metal square? There's a chip under it, and most of the time it's asleep.",
+      "So how does it wake up? When you tap, the card reader sends out a little energy. Your card catches just enough of it to turn on.",
+      "Think about the guy at the end of the bench. He sits all game. Coach calls his name, he hits one shot, and he sits back down.",
+      "And that shot is clutch. The chip makes a secret code for that one purchase. If somebody steals that code, they can't use it to buy something else. I've spent years in payments, and I still think that's crazy."],
+    lesson: 'You can be quiet all game and still make the play that counts.', src: [['EMVCo on how tapping works', 'https://www.emvco.com/wp-content/uploads/2023/06/EMVCo_QRG_EMV-CONTACTLESS_FINAL.pdf'], ['Wikipedia on cards with no battery', 'https://en.wikipedia.org/wiki/Contactless_smart_card']] },
+  { id: 'i-gave-an-ai-agent-50-dollars', topic: 'AI', title: 'I gave an AI agent $50 to go shopping', date: '2027-01-05', from: '2027-01-05T12:00:00-08:00', video: '',
+    body: ["Would you let AI spend your money? I wanted to find out.",
+      "So I gave my agent $50 in practice money. The money wasn't real, but the stores and the prices were. I asked it to find the parts to build a piece of a computer chip at home.",
+      "It found a kit for $18.99. Looks like a steal. Then it added the shipping and the tax, and that same kit was $32. You ever see somebody kill it in warmups, then the game starts and they disappear? That's that price.",
+      "So it put a different kit on top: $27.72 with everything included. Then it stopped, because it had to wait for my yes.",
+      "That's the part I care about. Let the agent do the homework. You make the call. If you want to try it, HT7 Pay is the practice tool I built. It's free, and there's no real money in it."],
+    lesson: 'The price that matters is the one at the end.', src: [['My own practice run on HT7 Pay', 'https://ht7pay.com']] },
   { id: 'why-your-phone-gets-hot', topic: 'Chips', title: 'Why your phone gets hot', date: '2027-01-04', from: '2027-01-04T12:00:00-08:00', video: '',
     body: ["When your phone gets hot and slows down, it isn't broken. It's protecting itself.",
       "Every time a tiny switch in the chip flips, it uses a little power, and that power ends up as heat. One flip is nothing. Billions of switches flipping all day add up.",
@@ -66,9 +94,11 @@ window.POSTS = [
 
 /* Coming next: topic, then title. A line goes away by itself when a lesson with the same title is up. */
 window.NEXT = [
-  ['Chips', 'Why AI runs on game chips'],
-  ['Chips', 'Why fast chips sit and wait'],
-  ['AI', 'How AI picks the next word'],
+  ['Chips', 'What is ticking in your phone'],
   ['Chips', 'Why your phone gets hot'],
-  ['Chips', 'What is ticking in your phone']
+  ['AI', 'I gave an AI agent $50 to go shopping'],
+  ['Payments', 'The computer in your card'],
+  ['Payments', 'The chip that hides your card number'],
+  ['AI', 'How AI makes a video'],
+  ['Chips', 'Why AI runs on game chips']
 ];
