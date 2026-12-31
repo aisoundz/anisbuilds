@@ -1,6 +1,28 @@
 /* The library. Newest first. Add a post here and it shows up on the site.
+   from: optional. The lesson stays hidden, and its title stays in "Coming next", until this time. Use it to match a video.
    video: put the YouTube, Instagram or TikTok link once the video is posted. */
 window.POSTS = [
+  { id: 'why-your-phone-gets-hot', topic: 'Chips', title: 'Why your phone gets hot', date: '2027-01-04', from: '2027-01-04T12:00:00-08:00', video: '',
+    body: ["When your phone gets hot and slows down, it isn't broken. It's protecting itself.",
+      "Every time a tiny switch in the chip flips, it uses a little power, and that power ends up as heat. One flip is nothing. Billions of switches flipping all day add up.",
+      "A laptop can turn on a fan. Most phones don't have one. So when a phone gets too warm, it backs off. Apple says an iPhone may dim the screen, slow the charging and slow down some apps until it cools.",
+      "It's like running a full court press with no timeouts. At some point you have to slow down, or you won't finish the game.",
+      "So help it out. Get it out of the sun, close what you're not using, and let it rest."],
+    lesson: "Slowing down isn't quitting. It's how you finish.", src: [['Apple on a phone that gets too hot', 'https://support.apple.com/118431'], ['Simons Foundation on chips and heat', 'https://www.simonsfoundation.org/news/a-reckoning-for-moores-law/']] },
+  { id: 'what-is-ticking-in-your-phone', topic: 'Chips', title: 'What is ticking in your phone', date: '2027-01-01', from: '2027-01-01T10:00:00-08:00', video: '',
+    body: ["Something in your phone ticks billions of times a second, and it isn't telling time.",
+      "It's called the clock, and it keeps the beat. On every tick, the parts of the chip take one small step together.",
+      "Think of a drummer. The band doesn't play whenever they feel like it. Everybody follows the beat, so it comes out as one song.",
+      "So why not just play faster? For years, engineers did. Then around 2005 they hit a wall. A faster beat takes more power, and that power turns into heat. The chips were getting too hot to cool.",
+      "So the beat mostly leveled off, and companies added more workers instead. That's what a core is. When a chip has eight cores, it has eight workers sharing the job."],
+    lesson: 'Going faster only works if everybody can keep up.', src: [['IEEE Spectrum on why chip speeds stalled', 'https://spectrum.ieee.org/why-cpu-frequency-stalled'], ['Simons Foundation on the 2005 wall', 'https://www.simonsfoundation.org/news/a-reckoning-for-moores-law/']] },
+  { id: 'why-fast-chips-sit-and-wait', topic: 'Chips', title: 'Why fast chips sit and wait', date: '2026-12-31', from: '2026-12-31T09:00:00-08:00', video: '',
+    body: ["Some of the fastest chips in the world spend a lot of their time waiting.",
+      "I've played basketball my whole life, so this is how it made sense to me. The best shooter in the world still needs somebody to pass him the ball. Your phone's chip is the shooter. The memory, where the numbers are kept, is the passer.",
+      "And that pass is slow. When a chip needs a number from main memory, it can wait hundreds of ticks of its clock. On some heavy jobs, the waiting takes up more than half the time.",
+      "So engineers moved the passer closer. Chips keep a small, fast memory right next to the part that does the math, and it holds what the chip will probably need next.",
+      "That's why a faster chip doesn't always feel faster. Sometimes the shot was never the problem."],
+    lesson: "When something is slow, look at what it's waiting for.", src: [['A research paper on memory delays', 'https://arxiv.org/pdf/1604.08041']] },
   { id: 'why-ai-makes-things-up', topic: 'AI', title: 'Why AI makes things up', date: '2026-12-27', video: '',
     body: ["AI can be completely wrong and sound completely sure.",
       "Here's why. A chatbot learned to write by predicting the next word, over and over, from a huge amount of text. It gets good at what sounds likely. Likely isn't always true.",
@@ -33,7 +55,7 @@ window.POSTS = [
       "Here's why. Chips are drawn with light. But normal light is too wide to draw lines that small. It's like signing your name with a paint roller.",
       "So engineers needed a much finer kind of light, and it's really hard to make. They drop tiny beads of melted tin. A laser hits each one and flattens it like a pancake. Then a second hit turns it into a glowing ball about forty times hotter than the surface of the sun.",
       "That glow is the light that draws the chip. And only one company makes these machines: ASML, in the Netherlands."],
-    lesson: "Sometimes the hard part isn't the thing you're making. It's making the tool.", src: [['IEEE Spectrum on the light source', 'https://spectrum.ieee.org/euv-light-source']] },
+    lesson: "Sometimes the hard part isn't the thing you're making. It's making the tool.", src: [['IEEE Spectrum on the light source', 'https://spectrum.ieee.org/euv-light-source'], ['ASML on being the only maker', 'https://www.asml.com/news/stories/2022/busting-asml-myths']] },
   { id: 'how-small-is-a-switch', topic: 'Chips', title: 'How small is a switch', date: '2026-12-26', video: '',
     body: ["The number on your phone's chip isn't real. Let me show you.",
       "Inside that chip are billions of tiny switches. So how small is one? Take a single human hair. It's roughly 80,000 nanometers wide.",
@@ -42,7 +64,7 @@ window.POSTS = [
     lesson: "Don't just trust the number on the label. Ask what it measures.", src: [['Yahoo Tech on real chip sizes', 'https://tech.yahoo.com/computing/articles/moores-law-isnt-dead-just-000000478.html']] }
 ];
 
-/* Coming next: topic, then title. Take a line out when its lesson goes up. */
+/* Coming next: topic, then title. A line goes away by itself when a lesson with the same title is up. */
 window.NEXT = [
   ['Chips', 'Why AI runs on game chips'],
   ['Chips', 'Why fast chips sit and wait'],
