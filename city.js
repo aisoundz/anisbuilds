@@ -1,12 +1,12 @@
 /* The city. One block for each thing Anis builds, in the order he shares them. Block 1 sits in the middle and the city grows around it.
-   To add one: put it at the end of BLOCKS, then change NEXT to the date of the one after it.
+   To add one: put it at the end of BLOCKS. Give it a 'from' time and it stays hidden (crane and "Next block goes up") until then.
    look: a drawing from LOOKS below. Leave it out to get a plain building. */
 window.BLOCKS = window.BLOCKS || [
-  { name: 'HT7 Pay', look: 'pay', tag: 'Free practice', text: 'Tell an agent what you need and set a limit. It finds real products, and you pay with practice money.', url: 'https://ht7pay.com', cta: 'Try HT7 Pay' }
+  { name: 'HT7 Pay', look: 'pay', tag: 'Free practice', text: 'Tell an agent what you need and set a limit. It finds real products, and you pay with practice money.', url: 'https://ht7pay.com', cta: 'Try HT7 Pay' },
+  { from: '2027-01-12T07:00:00-08:00', name: 'AnisBuilds Teleprompter', look: 'prompter', tag: 'Free', text: 'Film yourself on your phone while you read your script. Read it like a no-look pass.', url: '/teleprompter/', cta: 'Open the teleprompter' }
 ];
-window.NEXT_BLOCK = window.NEXT_BLOCK || '2027-01-12';
 {
-const FULL = 49, $ = (id) => document.getElementById(id), B = window.BLOCKS;
+const FULL = 49, $ = (id) => document.getElementById(id), up = (b) => !b.from || new Date(b.from) <= new Date(), B = window.BLOCKS.filter(up), later = window.BLOCKS.find((b) => !up(b));
 const P = (x, y, z = 0) => [(x - y) * 60, (x + y) * 30 - z], pts = (...a) => a.map((p) => p.map((n) => n.toFixed(1)).join()).join(' ');
 const poly = (c, ...a) => `<polygon points="${pts(...a)}" fill="${c}"/>`;
 /* A box from (x0,y0) to (x1,y1), z0 to z1. c = [top, left side, right side] */
@@ -47,7 +47,6 @@ const pick = (i) => { const b = B[i], a = $('blockLink'); $('blockName').textCon
 if (B[n - 1].url) pick(n - 1);
 $('city').onclick = (e) => { const g = e.target.closest('.b'); if (g && B[g.dataset.i].url) pick(+g.dataset.i); };
 $('city').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { const g = e.target.closest('.b'); if (g) { e.preventDefault(); pick(+g.dataset.i); } } };
-const when = new Date(window.NEXT_BLOCK + 'T00:00');
-$('nextBlock').textContent = when > new Date() ? `Next block goes up ${when.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.` : 'The next block is going up soon.';
+$('nextBlock').textContent = later ? `Next block goes up ${new Date(later.from).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.` : 'The next block is going up soon.';
 if ('IntersectionObserver' in window) { $('city').classList.add('wait'); new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { $('city').classList.remove('wait'); o.disconnect(); } }, { threshold: .25 }).observe($('city')); }
 }
