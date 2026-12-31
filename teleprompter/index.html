@@ -115,7 +115,7 @@ h3{margin:8px 0 6px;font-size:18px;line-height:1.2}#install p+p{margin-top:6px}#
       <label class="pick"><span>Countdown</span><select id="delay"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
       <label class="pick"><span>Picture<small>4K makes much bigger files</small></span><select id="quality"><option value="hd">Full HD</option><option value="4k">4K if available</option></select></label>
       <label class="pick" id="micRow" hidden><span>Microphone</span><select id="mics"><option value="">Automatic</option></select></label>
-      <div class="pick"><span>Version 10</span><button id="help">How to use it</button></div>
+      <div class="pick"><span>Version 11</span><button id="help">How to use it</button></div>
     </details>
   </div>
   <p id="msg" role="status" hidden></p>
@@ -206,7 +206,7 @@ if('serviceWorker' in navigator){
 const VAL=['speed','size','sens','delay','quality'], ON=['voice','studio','auto'];
 let lift=1, micId='', scripts=[], fresh=true;
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');fresh=!s.v&&!s.script;if(s.script)box.value=s.script;VAL.forEach(k=>s[k]&&($(k).value=s[k]));ON.forEach(k=>typeof s[k]==='boolean'&&(k!=='voice'||s.v>=5)&&($(k).checked=s[k]));lift=+s.lift||1;micId=s.mic||'';scripts=Array.isArray(s.scripts)?s.scripts:[]}catch{}
-function store(){try{const s={v:10,script:box.value,lift,mic:micId,scripts};VAL.forEach(k=>s[k]=$(k).value);ON.forEach(k=>s[k]=$(k).checked);localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
+function store(){try{const s={v:11,script:box.value,lift,mic:micId,scripts};VAL.forEach(k=>s[k]=$(k).value);ON.forEach(k=>s[k]=$(k).checked);localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
 const CUE=/[\[(][A-Z][A-Z ,.!'-]*[\])]/g; // (PAUSE) or [SMILE]: shown in blue, not counted
 const count=()=>(box.value.replace(CUE,' ').trim().match(/\S+/g)||[]).length;
 let total=0; const words=()=>total;
@@ -446,12 +446,12 @@ const LOOSE='Your phone is low on space, so this take is not kept. Save it now.'
 function kept(m,sent){if(cur){cur.safe=true;if(sent){cur.saved=Date.now();putTake(cur)}}$('shutTake').textContent='Done';$('saveMsg').textContent=m}
 $('save').onclick=async()=>{
   if(!file)return;
-  if(navigator.canShare?.({files:[file]})){
+  if((ios||android)&&navigator.canShare?.({files:[file]})){ // a computer's share menu has no way to save, so download there
     try{await navigator.share({files:[file]});kept('Done. If you chose Save Video, it is in Photos.',true);return}
     catch(e){if(e.name==='AbortError'){$('saveMsg').textContent='Not saved yet. Tap Save video, then choose Save Video.';return}
       if(!cur.tried){cur.tried=true;$('saveMsg').textContent='The save menu did not open. Tap Save video once more.';return}}
   }
-  const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();kept('Sent to your downloads. A copy stays in Takes.');
+  const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();kept(cur?.loose?'Saved to your Downloads folder.':'Saved to your Downloads folder. A copy stays in Takes.');
 };
 $('shutTake').onclick=()=>{
   if(cur?.loose&&!cur.safe&&!sure){sure=true;$('shutTake').textContent='Delete take';$('saveMsg').textContent='This take is not kept anywhere. Tap Delete take to lose it, or Save video.';return}
