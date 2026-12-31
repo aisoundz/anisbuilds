@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Teleprompter</title>
-<meta name="description" content="A free, simple phone teleprompter that scrolls while you talk and films you at the same time.">
-<meta name="robots" content="noindex">
+<title>AnisBuilds Teleprompter: read it like a no-look pass</title>
+<meta name="description" content="A free teleprompter for your phone. Paste your script, read it near the lens, and film yourself at the same time. No account, no ads, no watermark.">
+<link rel="canonical" href="https://anisbuilds.com/teleprompter/"><meta property="og:title" content="AnisBuilds Teleprompter"><meta property="og:description" content="Read it like a no-look pass. A free teleprompter that films you while you read."><meta property="og:url" content="https://anisbuilds.com/teleprompter/"><meta property="og:type" content="website"><meta property="og:image" content="https://anisbuilds.com/teleprompter/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Teleprompter"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -16,7 +16,7 @@ button,select{font:inherit;font-weight:600;color:#fff;background:#262626;border:
 button:disabled{opacity:.45}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
-h1,h2{margin:0;font-size:24px;line-height:1.05}h1{white-space:nowrap}h1 small{font-size:13px;font-weight:500;color:#a3a3a3}
+h1,h2{margin:0;font-size:24px;line-height:1.05}h1{white-space:nowrap}h1 small{display:block;font-size:14px;font-weight:600;color:#c9c9c9;margin-bottom:3px}
 .red{background:#e0261b}.white{background:#fff;color:#000}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .top div{display:flex;gap:8px}.top div button{padding:0 13px}
@@ -76,6 +76,9 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
 .shot{flex:1 1 0!important;min-height:0;position:relative;overflow:hidden;border-radius:16px;background:#111}
 #take{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #saveMsg{text-align:center}
+#guide .list{gap:14px;padding-bottom:8px}#guide p,#guide ol{margin:0}#guide li{margin-bottom:10px}#guide ol{padding-left:22px}
+#gName{font-size:32px}#gName small{display:block;font-size:17px;font-weight:600;color:#c9c9c9;margin-bottom:4px}#guide .big{font-size:20px;font-weight:600;color:#ff8a80;line-height:1.3}
+h3{margin:8px 0 6px;font-size:18px;line-height:1.2}#install p+p{margin-top:6px}#guide a{color:#fff;display:inline-block;padding:10px 0}.warn{background:#3a1512;border-radius:12px;padding:12px 14px}
 .list{flex:1 1 0!important;min-height:0;overflow-y:auto;display:grid;gap:8px;align-content:start}
 .item{display:grid;grid-template-columns:1fr auto;gap:8px}
 .item .open{text-align:left;padding:10px 14px;line-height:1.35;overflow:hidden}
@@ -95,7 +98,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
 </head><body>
 
 <main id="home">
-  <header class="top"><h1>Teleprompter <small>v7</small></h1><div><button id="scripts">Scripts</button><button id="takes">Takes</button></div></header>
+  <header class="top"><h1><small>AnisBuilds</small>Teleprompter</h1><div><button id="scripts">Scripts</button><button id="takes">Takes</button></div></header>
   <textarea id="script" aria-label="Your script" placeholder="Tap here and paste your script"></textarea>
   <div class="top"><p id="len" class="note"></p><button id="clear">Clear</button></div>
   <div>
@@ -109,11 +112,25 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
       <label class="pick"><span>Countdown</span><select id="delay"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
       <label class="pick"><span>Picture<small>4K makes much bigger files</small></span><select id="quality"><option value="hd">Full HD</option><option value="4k">4K if available</option></select></label>
       <label class="pick" id="micRow" hidden><span>Microphone</span><select id="mics"><option value="">Automatic</option></select></label>
+      <div class="pick"><span>Version 8</span><button id="help">How to use it</button></div>
     </details>
   </div>
   <p id="msg" role="status" hidden></p>
   <div class="go"><button id="read" class="white">Just read</button><button id="film" class="red">Read and film</button></div>
 </main>
+
+<section id="guide" class="page" hidden aria-label="How to use it">
+  <div class="list">
+    <h2 id="gName"><small>AnisBuilds</small>Teleprompter</h2>
+    <p class="big">Read it like a no-look pass.</p>
+    <p id="inApp" class="warn" hidden>You opened this inside another app, where the camera may not work. Open the menu there and choose to open it in Safari or Chrome.</p>
+    <ol><li><b>Paste your script.</b> Set the speed and text size.</li><li><b>Tap Read and film.</b> Your words scroll near the lens while the front camera films you. They never show up in the video.</li><li><b>Tap Save video.</b> On iPhone, choose Save Video to put it in Photos.</li></ol>
+    <div id="install"><h3>Put it on your Home Screen</h3><p><b>iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.</p><p><b>Android:</b> open it in Chrome, tap the three dots, then Add to Home screen.</p></div>
+    <h3>Free, and private</h3><p>No account, no ads, no watermark. Your scripts and videos stay on your phone, so save the ones you want to keep.</p>
+    <p><a href="https://anisbuilds.com/">More from AnisBuilds</a></p>
+  </div>
+  <div class="go"><button id="sample">Try a sample</button><button id="guideGo" class="white">Start</button></div>
+</section>
 
 <section id="stage" hidden aria-label="Prompter">
   <video id="cam" autoplay muted playsinline hidden></video><canvas id="view" hidden></canvas>
@@ -151,7 +168,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
 {
 const $=i=>document.getElementById(i), KEY='phone-prompter';
 const box=$('script'), stage=$('stage'), text=$('text'), pad=$('pad');
-const views=['home','stage','done','shelf'], go=v=>views.forEach(i=>$(i).hidden=i!==v);
+const views=['home','guide','stage','done','shelf'], go=v=>views.forEach(i=>$(i).hidden=i!==v);
 let pos=0, height=1, readY=100, running=false, last=0, rate=1, ended=0;     // scrolling
 let stream=null, mic=null, desk=null, facing='user', opening=false, lock=null; // camera and sound
 let rec=null, chunks=[], started=0, timer=0, run=null, look=0, wrap=null;               // recording
@@ -167,9 +184,9 @@ if('serviceWorker' in navigator){
 
 /* ---------- settings ---------- */
 const VAL=['speed','size','sens','delay','quality'], ON=['voice','studio','auto'];
-let lift=1, micId='', scripts=[];
-try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.script)box.value=s.script;VAL.forEach(k=>s[k]&&($(k).value=s[k]));ON.forEach(k=>typeof s[k]==='boolean'&&(k!=='voice'||s.v>=5)&&($(k).checked=s[k]));lift=+s.lift||1;micId=s.mic||'';scripts=Array.isArray(s.scripts)?s.scripts:[]}catch{}
-function store(){try{const s={v:7,script:box.value,lift,mic:micId,scripts};VAL.forEach(k=>s[k]=$(k).value);ON.forEach(k=>s[k]=$(k).checked);localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
+let lift=1, micId='', scripts=[], fresh=true;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');fresh=!s.v&&!s.script;if(s.script)box.value=s.script;VAL.forEach(k=>s[k]&&($(k).value=s[k]));ON.forEach(k=>typeof s[k]==='boolean'&&(k!=='voice'||s.v>=5)&&($(k).checked=s[k]));lift=+s.lift||1;micId=s.mic||'';scripts=Array.isArray(s.scripts)?s.scripts:[]}catch{}
+function store(){try{const s={v:8,script:box.value,lift,mic:micId,scripts};VAL.forEach(k=>s[k]=$(k).value);ON.forEach(k=>s[k]=$(k).checked);localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
 const CUE=/[\[(][A-Z][A-Z ,.!'-]*[\])]/g; // (PAUSE) or [SMILE]: shown in blue, not counted
 const count=()=>(box.value.replace(CUE,' ').trim().match(/\S+/g)||[]).length;
 let total=0; const words=()=>total;
@@ -441,6 +458,16 @@ function openScripts(){
 $('takes').onclick=openTakes; $('scripts').onclick=openScripts; $('shutShelf').onclick=()=>{go('home');badge()};
 $('keepScript').onclick=()=>{scripts.unshift(box.value.trim());if(!store()){scripts.shift();$('shelfN').textContent='This phone is out of room for scripts. Delete one first.';return}openScripts()};
 
+/* ---------- first visit ---------- */
+const inApp=/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|LinkedInApp/i.test(navigator.userAgent);
+$('inApp').hidden=!inApp; $('install').hidden=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+$('guideGo').onclick=()=>go('home'); $('help').onclick=()=>go('guide');
+$('sample').onclick=()=>{
+  const now=box.value.trim(); if(now&&!scripts.includes(now))scripts.unshift(now);
+  box.value="Hey, this is my first video with a teleprompter. (SMILE) The words scroll right by the camera, so I can look at you while I read. (PAUSE) If you can tell I'm reading, let me know. If you can't, that's the no-look pass.";
+  show(); go('home');
+};
+
 /* ---------- controls ---------- */
 $('play').onclick=()=>{
   if(!stream)tip(''); desk?.wake();
@@ -482,7 +509,7 @@ document.addEventListener('visibilitychange',()=>{
   if(stage.hidden)return; awake();desk?.wake();
   if(stream&&stream.getVideoTracks()[0]?.readyState!=='live'){home();say('The camera closed while you were away. Tap Read and film again.')}else if(stream)$('cam').play().catch(()=>{})
 });
-show();
+show(); if(fresh)go('guide');
 }
 </script>
 </body></html>

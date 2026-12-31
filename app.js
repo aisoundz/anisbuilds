@@ -11,13 +11,15 @@ const ART = {
   'the-laser-that-draws-chips': '<rect width="320" height="210" fill="#10223a"/><path d="M0 98h168v14H0z" fill="#ff7a1a"/><path d="M0 102h168v6H0z" fill="#fff"/><g stroke="#ff7a1a" stroke-width="9" stroke-linecap="round"><path d="M196 48V28M196 182v-20M250 105h22M236 65l14-14M236 145l14 14"/></g><circle cx="196" cy="105" r="36" fill="#ff7a1a"/><circle cx="196" cy="105" r="20" fill="#fff"/><path d="M196 -8q13 16 0 22-13-6 0-22z" fill="#8fd0f2"/>',
   'how-small-is-a-switch': '<rect width="320" height="210" fill="#4fb3e8"/><rect x="62" y="56" width="196" height="98" rx="49" fill="#2f8fc4"/><rect x="56" y="48" width="196" height="98" rx="49" fill="#10223a"/><circle cx="203" cy="97" r="38" fill="#ff7a1a"/><path d="M96 78v38" stroke="#fff" stroke-width="10" stroke-linecap="round"/>'
 };
-lib.innerHTML = window.POSTS.map((p) => `<details id="${esc(p.id)}" data-topic="${esc(p.topic)}"><summary><svg class="art" viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[p.id] || ART[p.topic] || ART.AI}</svg><span class="topic">${esc(p.topic)}</span><h3>${esc(p.title)}</h3><span class="hook">${esc(p.body[0])}</span><span class="open"></span></summary><div class="body">${p.video ? `<p><a href="${esc(p.video)}" target="_blank" rel="noopener">Watch the video</a></p>` : ''}${p.body.map((t) => `<p>${esc(t)}</p>`).join('')}<p class="lesson">${esc(p.lesson)}</p><p class="small">Source: ${p.src.map((s) => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ')}</p></div></details>`).join('');
+/* Lessons keep the short topic 'AI'; people see the longer name. */
+const name = (t) => t === 'AI' ? 'AI & Agents' : t;
+lib.innerHTML = window.POSTS.map((p) => `<details id="${esc(p.id)}" data-topic="${esc(p.topic)}"><summary><svg class="art" viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[p.id] || ART[p.topic] || ART.AI}</svg><span class="topic">${esc(name(p.topic))}</span><h3>${esc(p.title)}</h3><span class="hook">${esc(p.body[0])}</span><span class="open"></span></summary><div class="body">${p.video ? `<p><a href="${esc(p.video)}" target="_blank" rel="noopener">Watch the video</a></p>` : ''}${p.body.map((t) => `<p>${esc(t)}</p>`).join('')}<p class="lesson">${esc(p.lesson)}</p><p class="small">Source: ${p.src.map((s) => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ')}</p></div></details>`).join('');
 const topics = [...new Set(['All', 'Chips', 'AI', 'Payments', ...window.POSTS.map((p) => p.topic)])], show = (t) => {
   for (const d of lib.children) d.hidden = t !== 'All' && d.dataset.topic !== t;
-  for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.textContent === t);
+  for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.t === t);
 };
-$('tabs').innerHTML = topics.map((t) => `<button>${esc(t)}</button>`).join('');
-$('tabs').onclick = (e) => { if (e.target.tagName === 'BUTTON') show(e.target.textContent); };
+$('tabs').innerHTML = topics.map((t) => `<button data-t="${esc(t)}">${esc(name(t))}</button>`).join('');
+$('tabs').onclick = (e) => { if (e.target.tagName === 'BUTTON') show(e.target.dataset.t); };
 show('All');
 /* #chips, #ai and so on show one topic. A lesson's id opens that lesson. */
 const open = () => {
@@ -27,5 +29,5 @@ const open = () => {
 };
 for (const a of document.querySelectorAll('.hero a[href^="#"]')) a.addEventListener('click', () => { if (a.getAttribute('href') === location.hash) open(); });
 addEventListener('hashchange', open); open();
-$('next').innerHTML = window.NEXT.map((n) => `<li>${esc(n[1])}<span>${esc(n[0])}</span></li>`).join('');
+$('next').innerHTML = window.NEXT.map((n) => `<li>${esc(n[1])}<span>${esc(name(n[0]))}</span></li>`).join('');
 }
