@@ -53,3 +53,7 @@ h1{font-size:clamp(42px,5.6vw,72px)}h2{font-size:clamp(34px,4.4vw,54px)}a{color:
 .follow{font-size:19px;margin-top:-12px}.follow a,.social a{font-weight:600}.social{display:flex;gap:22px}.social a{padding:10px 0}
 footer .home{display:inline-block;padding:8px 0;font-size:20px;text-decoration:none}.bar{position:sticky;top:0;z-index:10;background:var(--sky)}
 @media(max-width:760px){html{scroll-padding-top:66px}}
+.hi{background:var(--sky);padding:clamp(48px,7vw,96px) 0 clamp(56px,8vw,110px)}.hi h1{max-width:15em}
+.story{display:grid;gap:26px}.story p{font-size:clamp(20px,2.1vw,25px);line-height:1.55;max-width:34em}
+.why{background:var(--ink);color:#fff}.story .big{font:600 clamp(34px,4.8vw,60px)/1.08 Outfit,system-ui,sans-serif;letter-spacing:-.02em;color:var(--hot);max-width:14em;text-wrap:balance}
+.story .btn{font-size:17px}.nav [aria-current]{text-decoration:underline;text-decoration-thickness:2px}
