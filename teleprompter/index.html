@@ -20,7 +20,7 @@ h1,h2{margin:0;font-size:24px;line-height:1.05}h1{white-space:nowrap}.home{color
 .red{background:#e0261b}.white{background:#fff;color:#000}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .top div{display:flex;gap:8px}.top div button{padding:0 13px}
-.go{display:grid;grid-template-columns:1fr 1fr;gap:10px}.go button{min-height:58px}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:10px}.go button{min-height:58px}.go.one{grid-template-columns:1fr}
 .note{margin:0;color:#c9c9c9;font-size:15px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -79,6 +79,9 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
 #guide .list{gap:14px;padding-bottom:8px}#guide p,#guide ol{margin:0}#guide li{margin-bottom:10px}#guide ol{padding-left:22px}
 #gName{font-size:32px}#gName small{display:block;font-size:17px;font-weight:600;color:#c9c9c9;margin-bottom:4px}#guide .big{font-size:20px;font-weight:600;color:#ff8a80;line-height:1.3}
 h3{margin:8px 0 6px;font-size:18px;line-height:1.2}#install p+p{margin-top:6px}#guide a{color:#fff;display:inline-block;padding:10px 0}.warn{background:#3a1512;border-radius:12px;padding:12px 14px}
+#get a{color:#fff}#get .list{gap:16px;padding-bottom:8px}#get h1{font-size:34px}#get h1 small{font-size:17px}#get p{margin:0}#get .big{font-size:22px;font-weight:600;color:#ff8a80;line-height:1.25}#pitch,#howTo,#howApp,#howPc{display:grid;gap:14px}#howT{font-size:26px;outline:0}
+.peek{position:relative;background:#171717;border:2px solid #333;border-radius:22px;height:190px;overflow:hidden;padding:34px 26px 0}.peek p{font-size:25px;font-weight:700;line-height:1.3;text-align:center}.peek i{position:absolute;top:12px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#e0261b}.peek::after{content:"";position:absolute;inset:auto 0 0;height:80px;background:linear-gradient(#17171700,#171717)}
+.how{list-style:none;margin:0;padding:0;display:grid;gap:10px}.how li{display:grid;grid-template-columns:60px 1fr;gap:14px;align-items:center;background:#1c1c1c;border-radius:16px;padding:12px 14px}.how svg,.how img{width:60px;height:60px;border-radius:14px;display:block}.how b{display:block;font-size:19px;line-height:1.25}.how span{color:#c9c9c9;line-height:1.35}.how b{color:#fff}.qr{width:min(240px,70vw);border-radius:16px;overflow:hidden}.qr svg{display:block;width:100%}
 .list{flex:1 1 0!important;min-height:0;overflow-y:auto;display:grid;gap:8px;align-content:start}
 .item{display:grid;grid-template-columns:1fr auto;gap:8px}
 .item .open{text-align:left;padding:10px 14px;line-height:1.35;overflow:hidden}
@@ -112,12 +115,29 @@ h3{margin:8px 0 6px;font-size:18px;line-height:1.2}#install p+p{margin-top:6px}#
       <label class="pick"><span>Countdown</span><select id="delay"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
       <label class="pick"><span>Picture<small>4K makes much bigger files</small></span><select id="quality"><option value="hd">Full HD</option><option value="4k">4K if available</option></select></label>
       <label class="pick" id="micRow" hidden><span>Microphone</span><select id="mics"><option value="">Automatic</option></select></label>
-      <div class="pick"><span>Version 9</span><button id="help">How to use it</button></div>
+      <div class="pick"><span>Version 10</span><button id="help">How to use it</button></div>
     </details>
   </div>
   <p id="msg" role="status" hidden></p>
   <div class="go"><button id="read" class="white">Just read</button><button id="film" class="red">Read and film</button></div>
 </main>
+
+<section id="get" class="page" hidden aria-label="Get the teleprompter">
+  <div class="list">
+    <h1 id="getT"><small><a class="home" href="/">AnisBuilds</a></small>Teleprompter</h1>
+    <div id="pitch"><p class="big">Read it like a no-look pass.</p><p>Paste your script, read it right by the lens, and film yourself at the same time.</p>
+    <div class="peek" aria-hidden="true"><p>Hey, this is my first video with a teleprompter. The words scroll right by the camera, so I can look at you while I read.</p><i></i></div>
+    <p>Free. No app store, no account, no watermark. Your scripts and videos stay on your phone.</p></div>
+    <div id="howTo" hidden><h2 id="howT" tabindex="-1"></h2>
+    <ol id="howIos" class="how" hidden><li><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M21 26h-5v24h28V26h-5M30 38V10M21 18l9-9 9 9" fill="none" stroke="#4fb3e8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Tap Share</b>It looks like this. If you don't see it, tap the three dots first.</span></li><li><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="12" y="12" width="36" height="36" rx="9" fill="none" stroke="#fff" stroke-width="4"/><path d="M30 21v18M21 30h18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><span><b>Tap Add to Home Screen</b>You may need to scroll down, or tap View More.</span></li><li><img src="icon-192.png" alt="" width="60" height="60"><span><b>Tap Add</b>It opens like an app from now on.</span></li></ol>
+    <ol id="howAnd" class="how" hidden><li><svg viewBox="0 0 60 60" aria-hidden="true"><g fill="#fff"><circle cx="30" cy="14" r="5"/><circle cx="30" cy="30" r="5"/><circle cx="30" cy="46" r="5"/></g></svg><span><b>Tap the three dots</b>They're at the top of Chrome.</span></li><li><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="12" y="12" width="36" height="36" rx="9" fill="none" stroke="#fff" stroke-width="4"/><path d="M30 21v18M21 30h18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><span><b>Tap Add to Home screen</b>Some phones say Install app.</span></li><li><img src="icon-192.png" alt="" width="60" height="60"><span><b>Tap Install or Add</b>It opens like an app from now on.</span></li></ol>
+    <div id="howApp" hidden><p>You're inside another app, and tools like this need your real browser.</p><ol class="how"><li><svg viewBox="0 0 60 60" aria-hidden="true"><g fill="#fff"><circle cx="30" cy="14" r="5"/><circle cx="30" cy="30" r="5"/><circle cx="30" cy="46" r="5"/></g></svg><span><b>Tap the three dots</b>They're at the top or bottom of the screen.</span></li><li><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M21 26h-5v24h28V26h-5M30 38V10M21 18l9-9 9 9" fill="none" stroke="#4fb3e8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Tap Open in browser</b>It may say Safari or Chrome.</span></li></ol><p>No luck? Copy the link and paste it into Safari or Chrome.</p><button id="copyLink">Copy the link</button></div>
+    <div id="howPc" hidden><p>Point your phone's camera at this code. It opens this page on your phone.</p><div class="qr"><svg role="img" aria-label="Code to scan with your phone" viewBox="0 0 35 35" class="segno"><path fill="#fff" d="M0 0h35v35h-35z"/><path class="qrline" stroke="#000" d="M3 3.5h7m3 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h1m5 0h1m1 0h3m1 0h2m2 0h2m2 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m1 0h1m3 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m2 0h3m1 0h3m1 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h3m6 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m3 0h1m2 0h2m5 0h1m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h1m1 0h1m3 0h2m2 0h3m-21 1h1m5 0h1m1 0h3m1 0h6m1 0h1m1 0h2m2 0h3m-27 1h5m4 0h1m3 0h2m2 0h2m3 0h2m1 0h2m-28 1h1m1 0h1m1 0h3m1 0h1m2 0h1m2 0h3m3 0h2m1 0h1m-24 1h1m2 0h2m7 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h2m-26 1h1m1 0h2m2 0h1m1 0h1m6 0h2m2 0h2m1 0h1m5 0h1m-29 1h1m1 0h1m1 0h1m2 0h1m1 0h1m4 0h11m2 0h2m-29 1h1m1 0h1m2 0h8m1 0h2m7 0h4m-25 1h1m1 0h1m2 0h1m3 0h1m2 0h1m3 0h2m1 0h2m3 0h1m1 0h1m-28 1h1m1 0h1m2 0h4m5 0h3m1 0h1m5 0h2m-27 1h1m4 0h1m2 0h1m6 0h2m1 0h2m2 0h3m1 0h3m-29 1h2m1 0h1m1 0h4m2 0h1m1 0h5m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m-29 1h1m4 0h1m1 0h3m1 0h2m6 0h1m1 0h1m1 0h1m-24 1h1m1 0h1m1 0h4m7 0h3m2 0h5m1 0h3m-21 1h8m3 0h2m3 0h2m-26 1h7m6 0h4m1 0h3m1 0h1m1 0h3m-27 1h1m5 0h1m4 0h3m2 0h1m1 0h3m3 0h1m-25 1h1m1 0h3m1 0h1m3 0h1m1 0h2m2 0h1m2 0h7m1 0h1m-28 1h1m1 0h3m1 0h1m2 0h2m2 0h1m1 0h2m4 0h1m3 0h2m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m1 0h2m1 0h5m1 0h7m-28 1h1m5 0h1m3 0h2m1 0h3m2 0h1m2 0h1m1 0h4m1 0h1m-29 1h7m1 0h2m1 0h1m1 0h2m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1"/></svg></div><p class="note">Or type anisbuilds.com/teleprompter on your phone.</p></div>
+    <p id="howOk" hidden>It's on your Home Screen. Open it from there anytime.</p></div>
+    <p class="note">Want to know when the next tool is out? <a href="/#news">Get the newsletter</a></p>
+  </div>
+  <div class="go"><button id="tryIt">Try it first</button><button id="getGo" class="white">Get it free</button></div>
+</section>
 
 <section id="guide" class="page" hidden aria-label="How to use it">
   <div class="list">
@@ -125,7 +145,7 @@ h3{margin:8px 0 6px;font-size:18px;line-height:1.2}#install p+p{margin-top:6px}#
     <p class="big">Read it like a no-look pass.</p>
     <p id="inApp" class="warn" hidden>You opened this inside another app, where the camera may not work. Open the menu there and choose to open it in Safari or Chrome.</p>
     <ol><li><b>Paste your script.</b> Set the speed and text size.</li><li><b>Tap Read and film.</b> Your words scroll near the lens while the front camera films you. They never show up in the video.</li><li><b>Tap Save video.</b> On iPhone, choose Save Video to put it in Photos.</li></ol>
-    <div id="install"><h3>Put it on your Home Screen</h3><p><b>iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.</p><p><b>Android:</b> open it in Chrome, tap the three dots, then Add to Home screen.</p></div>
+    <p id="install"><button id="toGet">Put it on my Home Screen</button></p>
     <h3>Free, and private</h3><p>No account, no ads, no watermark. Your scripts and videos stay on your phone, so save the ones you want to keep.</p>
     <p><a href="https://anisbuilds.com/">More from AnisBuilds</a></p>
   </div>
@@ -168,7 +188,7 @@ h3{margin:8px 0 6px;font-size:18px;line-height:1.2}#install p+p{margin-top:6px}#
 {
 const $=i=>document.getElementById(i), KEY='phone-prompter';
 const box=$('script'), stage=$('stage'), text=$('text'), pad=$('pad');
-const views=['home','guide','stage','done','shelf'], go=v=>views.forEach(i=>$(i).hidden=i!==v);
+const views=['home','get','guide','stage','done','shelf'], go=v=>views.forEach(i=>$(i).hidden=i!==v);
 let pos=0, height=1, readY=100, running=false, last=0, rate=1, ended=0;     // scrolling
 let stream=null, mic=null, desk=null, facing='user', opening=false, lock=null; // camera and sound
 let rec=null, chunks=[], started=0, timer=0, run=null, look=0, wrap=null;               // recording
@@ -186,7 +206,7 @@ if('serviceWorker' in navigator){
 const VAL=['speed','size','sens','delay','quality'], ON=['voice','studio','auto'];
 let lift=1, micId='', scripts=[], fresh=true;
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');fresh=!s.v&&!s.script;if(s.script)box.value=s.script;VAL.forEach(k=>s[k]&&($(k).value=s[k]));ON.forEach(k=>typeof s[k]==='boolean'&&(k!=='voice'||s.v>=5)&&($(k).checked=s[k]));lift=+s.lift||1;micId=s.mic||'';scripts=Array.isArray(s.scripts)?s.scripts:[]}catch{}
-function store(){try{const s={v:9,script:box.value,lift,mic:micId,scripts};VAL.forEach(k=>s[k]=$(k).value);ON.forEach(k=>s[k]=$(k).checked);localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
+function store(){try{const s={v:10,script:box.value,lift,mic:micId,scripts};VAL.forEach(k=>s[k]=$(k).value);ON.forEach(k=>s[k]=$(k).checked);localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
 const CUE=/[\[(][A-Z][A-Z ,.!'-]*[\])]/g; // (PAUSE) or [SMILE]: shown in blue, not counted
 const count=()=>(box.value.replace(CUE,' ').trim().match(/\S+/g)||[]).length;
 let total=0; const words=()=>total;
@@ -460,7 +480,33 @@ $('keepScript').onclick=()=>{scripts.unshift(box.value.trim());if(!store()){scri
 
 /* ---------- first visit ---------- */
 const inApp=/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|LinkedInApp/i.test(navigator.userAgent);
-$('inApp').hidden=!inApp; $('install').hidden=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const installed=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+$('inApp').hidden=!inApp; $('install').hidden=installed;
+
+/* ---------- get it: #get opens this page. Shows the right way for this phone ---------- */
+let offer=null; addEventListener('beforeinstallprompt',e=>{if(!android)return;e.preventDefault();offer=e});
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1), android=/Android/i.test(navigator.userAgent);
+function openGet(how){
+  go('get'); $('pitch').hidden=!!how; $('howTo').hidden=!how; $('getGo').hidden=!!how; $('tryIt').textContent=how?'Open the teleprompter':'Try it first'; $('get').lastElementChild.classList.toggle('one',!!how);
+  if(!how)return; const show={howApp:how==='app',howIos:how==='ios',howAnd:how==='android',howPc:how==='pc',howOk:how==='done'}; for(const k in show)$(k).hidden=!show[k];
+  $('howT').textContent={app:'First, open it in your browser',ios:'Three taps and it\'s yours',android:'Three taps and it\'s yours',pc:'Get it on your phone',done:'You\'re set'}[how]; $('get').firstElementChild.scrollTop=0; $('howT').focus({preventScroll:true});
+}
+async function getIt(){
+  if(inApp)return openGet('app');
+  if(offer){const o=offer;offer=null;o.prompt();const c=await o.userChoice.catch(()=>null);return openGet(c&&c.outcome==='accepted'?'done':android?'android':'pc')}
+  openGet(ios?'ios':android?'android':'pc');
+}
+$('getGo').onclick=getIt; $('toGet').onclick=getIt; $('tryIt').onclick=()=>{history.replaceState(null,'','./');go(fresh?'guide':'home')};
+$('copyLink').onclick=async()=>{const u='https://anisbuilds.com/teleprompter/#get';let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch{const t=document.createElement('textarea');t.value=u;document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}$('copyLink').textContent=ok?'Copied':'anisbuilds.com/teleprompter'};
+
+/* ---------- a link can bring a script: #script=... It stays on this phone and never reaches a server ---------- */
+function fromLink(){
+  const h=location.hash; if(h==='#get'){if(!installed&&$('stage').hidden)openGet();return}
+  if(!h.startsWith('#script=')||!$('stage').hidden)return;
+  let s='';try{s=decodeURIComponent(h.slice(8)).slice(0,20000).trim()}catch{} history.replaceState(null,'','./'); if(!s){say('That script link was cut off. Copy the script and paste it here.');go('home');return}
+  const now=box.value.trim(); if(now&&now!==s&&!scripts.includes(now))scripts.unshift(now); box.value=s; show(); if($('done').hidden)go('home'); say(now&&now!==s?'Your script is in. The one you had is under Scripts.':'Your script is in. Tap Read and film when you\'re ready.');
+}
+addEventListener('hashchange',fromLink);
 $('guideGo').onclick=()=>go('home'); $('help').onclick=()=>go('guide');
 $('sample').onclick=()=>{
   const now=box.value.trim(); if(now&&!scripts.includes(now))scripts.unshift(now);
@@ -509,7 +555,7 @@ document.addEventListener('visibilitychange',()=>{
   if(stage.hidden)return; awake();desk?.wake();
   if(stream&&stream.getVideoTracks()[0]?.readyState!=='live'){home();say('The camera closed while you were away. Tap Read and film again.')}else if(stream)$('cam').play().catch(()=>{})
 });
-show(); if(fresh)go('guide');
+show(); if(fresh)go('guide'); fromLink();
 }
 </script>
 </body></html>

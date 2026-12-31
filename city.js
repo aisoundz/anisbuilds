@@ -3,7 +3,7 @@
    look: a drawing from LOOKS below. Leave it out to get a plain building. */
 window.BLOCKS = window.BLOCKS || [
   { name: 'HT7 Pay', look: 'pay', tag: 'Free practice', text: 'Tell an agent what you need and set a limit. It finds real products, and you pay with practice money.', url: 'https://ht7pay.com', cta: 'Try HT7 Pay' },
-  { from: '2027-01-12T07:00:00-08:00', name: 'AnisBuilds Teleprompter', look: 'prompter', tag: 'Free', text: 'Film yourself on your phone while you read your script. Read it like a no-look pass.', url: '/teleprompter/', cta: 'Open the teleprompter' }
+  { from: '2027-01-12T07:00:00-08:00', name: 'AnisBuilds Teleprompter', look: 'prompter', tag: 'Free', text: 'Film yourself on your phone while you read your script. Read it like a no-look pass.', url: '/teleprompter/#get', cta: 'Get it free' }
 ];
 {
 const FULL = 49, $ = (id) => document.getElementById(id), up = (b) => !b.from || new Date(b.from) <= new Date(), B = window.BLOCKS.filter(up), later = window.BLOCKS.find((b) => !up(b));
