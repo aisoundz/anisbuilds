@@ -3,7 +3,7 @@
 <title>The city | AnisBuilds</title>
 <meta name="description" content="A small city that grows one block at a time. Look around and turn on a light.">
 <link rel="canonical" href="https://anisbuilds.com/city/"><meta property="og:title" content="The city"><meta property="og:description" content="It grows one block at a time. Come turn yours on."><meta property="og:url" content="https://anisbuilds.com/city/"><meta property="og:type" content="website"><meta property="og:image" content="https://anisbuilds.com/city/og.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=62">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=63">
 <style>
 html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
 #view{flex:1;position:relative;background:#0b1a33;color:#fff;touch-action:none;cursor:grab;overflow:hidden}#view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -19,6 +19,7 @@ html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
 .none{position:absolute;inset:0;display:grid;place-content:center;gap:16px;justify-items:center;padding:24px;text-align:center}
 #door{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;padding:24px;background:#081426b8}#door h1{font-size:clamp(44px,8vw,92px)}#door p{font-size:20px;color:#dcebf7;max-width:24em;text-wrap:balance}
 .plain{font:500 17px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border:0;background:none;color:#fff;cursor:pointer;text-decoration:underline;text-underline-offset:5px}
+#say .plain.ink{color:var(--ink);padding:0}.pair{display:flex;flex-wrap:wrap;gap:8px}.pair .btn{min-height:48px;padding:14px 20px}
 #again{position:absolute;right:12px;top:10px;z-index:2}#skip{position:absolute;right:16px;bottom:22px;z-index:4;display:none}
 #cap{position:absolute;inset:auto 0 clamp(96px,17%,170px);z-index:3;padding:0 24px;text-align:center;font:600 clamp(32px,5.4vw,68px)/1.08 Outfit,system-ui,sans-serif;letter-spacing:-.02em;text-shadow:0 2px 30px #081426,0 0 8px #081426;opacity:0;transform:translateY(10px);transition:opacity .7s,transform .9s;pointer-events:none;text-wrap:balance}#cap.on{opacity:1;transform:none}
 #view:has(#door:not([hidden])) :is(.top,.foot,#again,#tags){visibility:hidden}
@@ -30,8 +31,8 @@ html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
 @media(max-width:480px){.foot .btn{flex:1;text-align:center;padding:17px 10px}}
 </style></head><body>
 <header class="bar"><div class="wrap nav"><a class="logo" href="/" aria-label="AnisBuilds home">AnisBuilds</a><a href="/#learn">Learn</a><a href="/city/" aria-current="page">City</a><a href="/about/">About</a><a class="join" href="/#news">Newsletter</a></div></header>
-<main id="view"><div class="top"><h1 id="line">Welcome to the city.</h1><p id="sub">Look around. Turn on your light.</p></div><div id="tags"></div><div id="say" role="status" hidden></div>
+<main id="view"><div class="top"><h1 id="line">Welcome to the city.</h1><p id="sub">Every app is a building. Use one and light it up.</p></div><div id="tags"></div><div id="say" role="status" hidden></div>
 <div id="cap" aria-live="polite"></div><button class="plain" id="again" type="button">Play the opening</button><button class="plain" id="skip" type="button">Skip</button>
 <div id="door"><h1>The city</h1><p>Turn your sound up.</p><button class="btn hot" id="enter" type="button">Enter the city</button><button class="plain" id="straight" type="button">Skip the opening</button></div>
 <div class="foot"><button class="btn hot" id="leave" type="button">Turn on my light</button><button class="btn line" id="out" type="button">Zoom out</button></div></main>
-<script src="three-r128.min.js"></script><script src="glow-r128.js"></script><script src="world.js?v=6"></script></body></html>
+<script src="three-r128.min.js"></script><script src="glow-r128.js"></script><script src="world.js?v=7"></script></body></html>
