@@ -142,7 +142,7 @@ const PARTS=['pay','tele','connect'],load=n=>{try{return JSON.parse(localStorage
  ON=new Set(load('anisbuilds-on')),REAL=new Set(load('anisbuilds-real'));
 /* An agent sends people here with #on-connect+pay+tele: the lights it turned on by really using something. */
 let sent=false;function arrive(){const h=/^#on-([a-z+]+)$/.exec(location.hash);if(!h)return false;const p=h[1].split('+').filter(x=>PARTS.includes(x));if(!p.length)return false;p.forEach(x=>{ON.add(x);REAL.add(x)});keep('anisbuilds-on',ON);keep('anisbuilds-real',REAL);history.replaceState(null,'',location.pathname);return sent=true}arrive();
-function paint(){wins.forEach((w,i)=>{const own=i==mine,on=own||(film?i==4||(i*7)%24<litN:(i*7+3)%24<Math.min(23,TOTAL.connect));w.f.material.color.set(own||film&&on?0xffe2a6:on?0xffc070:0x5b2c12);w.fr.material.color.set(on?0xffb347:0x9a4a1b);w.f.scale.setScalar(on?1.08:1)});$('leave').textContent=mine<0?'Turn on my light':'See my light'}
+function paint(){wins.forEach((w,i)=>{const own=i==mine||mine<0&&!film&&i==3&&ON.has('connect'),on=own||(film?i==4||(i*7)%24<litN:(i*7+3)%24<Math.min(23,TOTAL.connect));w.f.material.color.set(own||film&&on?0xffe2a6:on?0xffc070:0x5b2c12);w.fr.material.color.set(on?0xffb347:0x9a4a1b);w.f.scale.setScalar(on?1.08:1)});$('leave').textContent=mine<0?'Turn on my light':'See my light'}
 paint();
 /* 0 world, 1 chip, 2 city, 3 the window */
 let z=calm?2:1.5,zt=2,az=0,azT=0,el=0;
@@ -171,7 +171,7 @@ addEventListener('storage',()=>{load('anisbuilds-on').forEach(p=>ON.add(p));load
 addEventListener('hashchange',()=>{if(arrive()){finish();$('door').hidden=true;hush();zt=2;paint();at=-1;words()}else direct()});
 const direct=()=>{if(location.hash!='#connect')return;finish();$('door').hidden=true;zt=2;words();lots[0].open()};
 /* Everyone's real count, now and once a minute while the page is open. */
-const ask=()=>{if(document.hidden)return;fetch('https://connect.anisbuilds.com/api/city').then(r=>r.ok?r.json():0).then(t=>{if(!t)return;for(const k in TOTAL)TOTAL[k]=Math.max(0,Math.floor(+t[k])||0);paint();ren.shadowMap.needsUpdate=true}).catch(()=>{})};ask();setInterval(ask,60000);
+const ask=()=>{if(document.hidden)return;fetch('https://connect.anisbuilds.com/api/city').then(r=>r.ok?r.json():0).then(t=>{if(!t)return;for(const k in TOTAL)TOTAL[k]=Math.max(0,Math.floor(+t[k])||0);paint();ren.shadowMap.needsUpdate=true}).catch(()=>{})};ask();setTimeout(ask,5000);setInterval(ask,60000);
 const ptr=new Map(),box0=ren.domElement;let pinch=0;const zoom=v=>{zt=Math.max(0,Math.min(3,v));words()};
 let down=[0,0];const ray=new T.Raycaster();
 box0.onclick=e=>{if(film||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;const q=box0.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-q.left)/q.width*2-1,1-(e.clientY-q.top)/q.height*2),cam);let best=null;for(const l of lots){const q=l.b.visible&&ray.intersectObject(l.b,true)[0];if(q&&(!best||q.distance<best[0]))best=[q.distance,l]}if(best)best[1].open()};
