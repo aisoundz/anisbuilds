@@ -146,7 +146,7 @@ function paint(){wins.forEach((w,i)=>{const own=i==mine||mine<0&&!film&&i==3&&ON
 paint();
 /* 0 world, 1 chip, 2 city, 3 the window */
 let z=calm?2:1.5,zt=2,az=0,azT=0,el=0;
-const lines=[['',''],['Wait. Is that a chip?','You were never just looking at a city.'],['Welcome to the city.','Every app is a building. Use one and light it up.'],['','']];
+const lines=[['',''],['Wait. Is that a chip?','You were never just looking at a city.'],['Welcome to AnisBuilds.','The first city. Every app is a building. Use one and light it up.'],['','']];
 let at=-1;function words(){const i=Math.round(zt);if(i==at)return;at=i;const n=count(),all=n==PARTS.length,any=n||mine>=0;$('line').textContent=i==2&&sent?(all?'Your whole city is on.':'Your agent lit this up.'):i?lines[i][0]:all?'Your whole city is on.':any?'That light is yours.':'Every city starts with one light.';$('sub').textContent=i==2&&n?(all?'Zoom out and see it from space.':n+' of '+PARTS.length+' buildings lit. Tap one to light the next.'):i?lines[i][1]:all?'You can see it from space.':any?'It gets brighter with every building you light.':'Turn on yours.';$('out').textContent=i==0?'Go back in':'Zoom out'}
 const say=h=>{$('say').innerHTML='<button class="x" type="button" aria-label="Close">×</button>'+h;$('say').hidden=false;$('say').querySelector('.x').onclick=()=>$('say').hidden=true},hush=()=>{$('say').hidden=true};
 $('out').onclick=()=>{hush();azT=0;el=0;zt=Math.round(zt)==0?2:Math.max(0,Math.round(zt)-1);words()};
