@@ -100,6 +100,9 @@ lot(4,5,0,p=>{
 
 /* Apps. Each one is a building. Every person who uses it lights a window, 6 to a floor. When all are lit it grows a floor.
    TOTAL is everyone's real count, from the AnisBuilds connector. If it can't be reached it stays 0, so nothing here is made up. */
+/* A building never runs out of windows. Once all are lit at one person each, they change color one by one, and each new color counts for ten times more people.
+   tier(i,n,cap): the color step of window i when n people are in. 0 is dark. */
+const TIER=[0,0xffbe6a,0x8fdcff,0xff8fb4,0xc9a2ff,0x8ff0c0],tier=(i,n,cap)=>{let t=0,u=1;while(t<TIER.length-1){const w=Math.min(cap,Math.ceil(n/u-1e-9));if(i>=w||n<=0)break;t++;n-=cap*u;u*=10}return t};
 const TOTAL={pay:0,tele:0,connect:0},apps={},FH=2.35,MAXF=14,floorsFor=n=>Math.min(MAXF,Math.max(4,Math.floor(n/6)+1));
 function app(k,i,j,c,crown,info){lot(i,j,0,p=>{const a=apps[k]={f:4,floors:[],glow:[],k};
  const body=std(c.body),base=std(c.base);box(p,10.6,.4,10.6,cream);box(p,9,2.6,9,base,0,.4);
@@ -113,11 +116,11 @@ app('pay',3,6,{body:0xb9c2cd,base:0x1a1d24,strip:0xe5402f,off:0x46505e,ink:'#141
 app('tele',5,4,{body:0x74b8e4,base:0x20365c,strip:0xffffff,off:0x2c5f8c,ink:'#10223a'},(top,a)=>crownTilt(top,a,g=>{cyl(g,.2,.2,1.4,ink,-1.6);cyl(g,.2,.2,1.4,ink,1.6);box(g,7,4.6,.5,ink,0,1.2);const m=flat(0x667788,{map:canvasTex(512,330,(x,W,H)=>{x.fillStyle='#14233a';x.fillRect(0,0,W,H);[330,400,280,370].forEach((v,i)=>{x.fillStyle=i==1?'#ffb060':'#dcebf7';x.globalAlpha=i==1?1:.7;x.fillRect((W-v)/2,48+i*66,v,32)})})}),s=new T.Mesh(new T.PlaneGeometry(6.4,4),m);s.position.set(0,3.5,.27);g.add(s);a.glow.push([m,0x667788,0xffffff])}),
  {top:24,k:'tele',n:'Teleprompter',t:'Film yourself on your phone while you read your script.',l:[['/teleprompter/#get','Get it free']]});
 let demo=null;
-const used=k=>Math.max(TOTAL[k]+(ON.has(k)&&!REAL.has(k)?1:0),ON.has(k)?1:0),crowd=k=>TOTAL[k]?`${TOTAL[k].toLocaleString('en-US')} ${TOTAL[k]==1?'person has':'people have'} lit this building.`:'';
+const used=k=>Math.max(TOTAL[k]+(ON.has(k)&&!REAL.has(k)?1:0),ON.has(k)?1:0),crowd=k=>TOTAL[k]?`${TOTAL[k].toLocaleString('en-US')} ${TOTAL[k]==1?'window is':'windows are'} lit in this building.`:'';
 function growApps(dt,t){for(const k in apps){const a=apps[k],show=!film||step>=14,want=show?1:0;a.up=a.up==null?want:calm?want:a.up+(want-a.up)*(1-Math.exp(-dt*2.2));a.lot.b.visible=a.up>.01;a.lot.b.scale.y=Math.max(.001,a.up);
   let n=film?(step>=26?Math.min(24,Math.max(0,(clockT-55.3)*8)|0):0):used(k);if(demo&&demo.k==k){const q=Math.min(1,(t-demo.t)/8);n=Math.round(q*q*60);demo.n=n}
   const F=floorsFor(n);a.f=calm?F:a.f+(F-a.f)*(1-Math.exp(-dt*3));const live=n>0;
-  a.floors.forEach((l,i)=>{const s=Math.max(0,Math.min(1,a.f-i));l.g.visible=s>.01;l.g.scale.y=Math.max(.01,s);l.ws.forEach((m,v)=>{const id=i*6+v,on=id<n,own=!film&&!demo&&ON.has(k)&&id==n-1;m.color.setHex(own?0xffedc4:on?0xffbe6a:a.off)})});
+  a.floors.forEach((l,i)=>{const s=Math.max(0,Math.min(1,a.f-i));l.g.visible=s>.01;l.g.scale.y=Math.max(.01,s);l.ws.forEach((m,v)=>{const id=i*6+v,s=tier(id,n,MAXF*6),own=!film&&!demo&&ON.has(k)&&id==(n-1)%(MAXF*6);m.color.setHex(own?0xffffff:s?TIER[s]:a.off)})});
   a.top.position.y=3.15+a.f*FH;a.lot.top=a.f*FH+13.5;a.door.color.setHex(live?0xffcf8f:0x2a3d59);a.strip.color.setHex(a.stripOn).multiplyScalar(live?1.1:.55);a.glow.forEach(([m,o,x])=>m.color.setHex(live?x:o))}
  if(demo){$('line').textContent='Example: '+demo.n+(demo.n==1?' person':' people');$('sub').textContent='Every person lights a window. Fill them all and it grows a floor.';if(t-demo.t>11){demo=null;at=-1;words()}}}
 /* the next lot, under construction */
@@ -137,12 +140,12 @@ const flow=[...Array(CN)].map((_,i)=>{const k=rnd()<.6;cars.setColorAt(i,C(k?0xf
 
 /* ---------- The page: look around, leave a light, zoom out ---------- */
 const KEY='anisbuilds-light';let mine=-1,film=null,litN=0;try{const v=parseInt(localStorage.getItem(KEY),10);if(v>=0&&v<24)mine=v}catch{}
-const front=[0,1,2,3,4,5,6,7,8];
+const front=[4,5,6,7,8];
 const PARTS=['pay','tele','connect'],load=n=>{try{return JSON.parse(localStorage.getItem(n)||'[]').filter(p=>PARTS.includes(p))}catch{return[]}},keep=(n,s)=>{try{localStorage.setItem(n,JSON.stringify([...s]))}catch{}},
- ON=new Set(load('anisbuilds-on')),REAL=new Set(load('anisbuilds-real'));
+ ON=new Set(load('anisbuilds-on')),REAL=new Set([...load('anisbuilds-real'),...load('anisbuilds-sent')]);
 /* An agent sends people here with #on-connect+pay+tele: the lights it turned on by really using something. */
 let sent=false;function arrive(){const h=/^#on-([a-z+]+)$/.exec(location.hash);if(!h)return false;const p=h[1].split('+').filter(x=>PARTS.includes(x));if(!p.length)return false;p.forEach(x=>{ON.add(x);REAL.add(x)});keep('anisbuilds-on',ON);keep('anisbuilds-real',REAL);history.replaceState(null,'',location.pathname);return sent=true}arrive();
-function paint(){wins.forEach((w,i)=>{const own=i==mine||mine<0&&!film&&i==3&&ON.has('connect'),on=own||(film?i==4||(i*7)%24<litN:(i*7+3)%24<Math.min(23,TOTAL.connect));w.f.material.color.set(own||film&&on?0xffe2a6:on?0xffc070:0x5b2c12);w.fr.material.color.set(on?0xffb347:0x9a4a1b);w.f.scale.setScalar(on?1.08:1)});$('leave').textContent=mine<0?'Turn on my light':'See my light'}
+function paint(){wins.forEach((w,i)=>{const own=i==mine||mine<0&&!film&&i==3&&ON.has('connect'),s=film?0:tier((i*7+3)%24,TOTAL.connect,24),on=own||(film?i==4||(i*7)%24<litN:s>0);w.f.material.color.set(own||film&&on?0xffe2a6:s>1?TIER[s]:on?0xffc070:0x5b2c12);w.fr.material.color.set(on?0xffb347:0x9a4a1b);w.f.scale.setScalar(on?1.08:1)});$('leave').textContent=mine<0?'Turn on my light':'See my light'}
 paint();
 /* 0 world, 1 chip, 2 city, 3 the window */
 let z=calm?2:1.5,zt=2,az=0,azT=0,el=0;
@@ -150,7 +153,7 @@ const lines=[['',''],['Wait. Is that a chip?','You were never just looking at a 
 let at=-1;function words(){const i=Math.round(zt);if(i==at)return;at=i;const n=count(),all=n==PARTS.length,any=n||mine>=0;$('line').textContent=i==2&&sent?(all?'Your whole city is on.':'Your agent lit this up.'):i?lines[i][0]:all?'Your whole city is on.':any?'That light is yours.':'Every city starts with one light.';$('sub').textContent=i==2&&n?(all?'Zoom out and see it from space.':n+' of '+PARTS.length+' buildings lit. Tap one to light the next.'):i?lines[i][1]:all?'You can see it from space.':any?'It gets brighter with every building you light.':'Turn on yours.';$('out').textContent=i==0?'Go back in':'Zoom out'}
 const say=h=>{$('say').innerHTML='<button class="x" type="button" aria-label="Close">×</button>'+h;$('say').hidden=false;$('say').querySelector('.x').onclick=()=>$('say').hidden=true},hush=()=>{$('say').hidden=true};
 $('out').onclick=()=>{hush();azT=0;el=0;zt=Math.round(zt)==0?2:Math.max(0,Math.round(zt)-1);words()};
-$('leave').onclick=()=>{hush();const first=mine<0;azT=0;el=0;zt=3;words();if(first){const go=()=>{mine=front[Math.random()*front.length|0];try{localStorage.setItem(KEY,mine)}catch{}paint();done(true);done2()};calm?go():setTimeout(go,1700)}else{done(false);done2()}};
+$('leave').onclick=()=>{hush();const first=mine<0;azT=0;el=0;zt=3;words();if(first){const go=()=>{mine=front[Math.random()*front.length|0];try{localStorage.setItem(KEY,mine)}catch{}count1();paint();done(true);done2()};calm?go():setTimeout(go,1700)}else{done(false);done2()}};
 const done=f=>say(`<h2>${f?'Your light is on.':'Still on.'}</h2><p>${f?"You're family now. Next, go light up the other buildings, or let me tell you when a new one goes up.":'Good to see you again.'}</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="inside" type="button">See the buildings</button><a class="btn line" href="/#news">Keep me posted</a></div>`);const done2=()=>{const b=$('inside');if(b)b.onclick=()=>{hush();zt=2;words()}};
 const halo=new T.Sprite(new T.SpriteMaterial({map:canvasTex(128,128,g=>{const q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'rgba(255,214,150,1)');q.addColorStop(.25,'rgba(255,150,60,.55)');q.addColorStop(1,'rgba(255,120,30,0)');g.fillStyle=q;g.fillRect(0,0,128,128)}),blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));halo.position.set(0,30,0);sc.add(halo);
 const count=()=>ON.size;
@@ -161,17 +164,21 @@ lots.filter(l=>l.info).forEach(l=>{const b=document.createElement('button');b.ty
 const nx=document.createElement('button');nx.className='next';nx.type='button';nx.textContent='What should go here?';nx.onclick=()=>say('<h2>This lot is open.</h2><p>Tell me what would help you, and it could be the next thing we build.</p><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn" href="https://www.instagram.com/anis.builds/">Tell me on Instagram</a><a class="btn line" href="/#news">Keep me posted</a></div>');$('tags').append(nx);
 
 const V=(x,y,z)=>new T.Vector3(x,y,z),smooth=t=>t*t*(3-2*t),pay=lots[0].g.position;let W=1,H=1;
-const keys=()=>{const a=cam.aspect,k=Math.max(1,1.25/a),tall=a<.8;return[[V(0,-560,0),3300*k**.8,.35,.62],[V(0,0,tall?0:-13),(tall?262:285)*k,0,1.42],[V(pay.x+(tall?1:5),tall?6:15,pay.z+(tall?1:3)),(tall?94:96)*k**.7,.785,.46],[V(pay.x,tall?7:7.4,pay.z+3.6),(tall?17:15)*k**.4,.1,.03]]};
+/* Step back as the buildings get taller, so the tops and their names stay in view. */
+const rise=()=>{let f=4;for(const k in apps)f=Math.max(f,apps[k].f||4);return film?0:(f-4)*FH};
+const keys=()=>{const R=rise(),a=cam.aspect,k=Math.max(1,1.25/a),tall=a<.8;return[[V(0,-560,0),3300*k**.8,.35,.62],[V(0,0,tall?0:-13),(tall?262:285)*k,0,1.42],[V(pay.x+(tall?1:5),(tall?6:15)+R*(tall?.3:.62),pay.z+(tall?1:3)),(tall?94:96)*k**.7*(1+R/(tall?70:40)),.785,.46],[V(pay.x,tall?7:7.4,pay.z+3.6),(tall?17:15)*k**.4,.1,.03]]};
 function place(){const K=keys(),c=Math.max(0,Math.min(2.999,z)),i=c|0,t=smooth(c-i),A=K[i],B=K[i+1],L=(a,b)=>a+(b-a)*t,tg=A[0].clone().lerp(B[0],t),d=Math.exp(L(Math.log(A[1]),Math.log(B[1]))),a=L(A[2],B[2])+az,e=Math.max(.03,Math.min(1.5,L(A[3],B[3])+el));
  cam.position.set(tg.x+Math.sin(a)*Math.cos(e)*d,tg.y+Math.sin(e)*d,tg.z+Math.cos(a)*Math.cos(e)*d);cam.lookAt(tg);cam.near=d>600?40:d>40?6:.6;cam.updateProjectionMatrix();sky.position.copy(cam.position);stars.position.copy(cam.position);const s=Math.max(0,Math.min(1,z-1.05));sky.material.uniforms.a.value=s;stars.material.opacity=1-s*.75;air.material.uniforms.a.value=1-s*.6}
 function size(){W=$('view').clientWidth;H=$('view').clientHeight;cam.aspect=W/H;ren.setSize(W,H,false);comp.setPixelRatio(ren.getPixelRatio());comp.setSize(W,H);place()}
 addEventListener('resize',size);
 $('say').addEventListener('click',e=>{const a=e.target.closest('[data-on]');if(!a)return;ON.add(a.dataset.on);try{keep('anisbuilds-on',ON)}catch{}const q=$('say').querySelector('.tool');if(q){q.classList.add('lit');if(a.dataset.on!='connect')q.querySelector('b').textContent='Your window is lit.'};paint();at=-1;words()});
-addEventListener('storage',()=>{load('anisbuilds-on').forEach(p=>ON.add(p));load('anisbuilds-real').forEach(p=>REAL.add(p));paint();at=-1;words()});
+addEventListener('storage',()=>{load('anisbuilds-on').forEach(p=>ON.add(p));[...load('anisbuilds-real'),...load('anisbuilds-sent')].forEach(p=>REAL.add(p));paint();at=-1;words()});
 addEventListener('hashchange',()=>{if(arrive()){finish();$('door').hidden=true;hush();zt=2;paint();at=-1;words()}else direct()});
 const direct=()=>{if(location.hash!='#connect')return;finish();$('door').hidden=true;zt=2;words();lots[0].open()};
 /* Everyone's real count, now and once a minute while the page is open. */
-const ask=()=>{if(document.hidden)return;fetch('https://connect.anisbuilds.com/api/city').then(r=>r.ok?r.json():0).then(t=>{if(!t)return;for(const k in TOTAL)TOTAL[k]=Math.max(0,Math.floor(+t[k])||0);paint();ren.shadowMap.needsUpdate=true}).catch(()=>{})};ask();setTimeout(ask,5000);setInterval(ask,60000);
+const ask=()=>{if(document.hidden)return;fetch('https://connect.anisbuilds.com/api/city').then(r=>r.ok?r.json():0).then(t=>{if(!t)return;for(const k in TOTAL)TOTAL[k]=Math.max(0,Math.floor(+t[k])||0);paint();ren.shadowMap.needsUpdate=true}).catch(()=>{})};/* Their own light joins everyone's count. Someone whose agent already built here is counted once, by the agent. */
+const count1=()=>{if(mine>=0&&!REAL.has('connect')&&window.cityLight)cityLight('connect',f=>{if(f){TOTAL.connect++;paint();ren.shadowMap.needsUpdate=true}})};count1();
+ask();setTimeout(ask,5000);setInterval(ask,60000);
 const ptr=new Map(),box0=ren.domElement;let pinch=0;const zoom=v=>{zt=Math.max(0,Math.min(3,v));words()};
 let down=[0,0];const ray=new T.Raycaster();
 box0.onclick=e=>{if(film||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;const q=box0.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-q.left)/q.width*2-1,1-(e.clientY-q.top)/q.height*2),cam);let best=null;for(const l of lots){const q=l.b.visible&&ray.intersectObject(l.b,true)[0];if(q&&(!best||q.distance<best[0]))best=[q.distance,l]}if(best)best[1].open()};
@@ -191,7 +198,7 @@ $('enter').onclick=play;$('again').onclick=play;$('skip').onclick=finish;$('stra
 let back=mine>=0;try{back=back||localStorage.getItem('anisbuilds-seen')=='1'}catch{}if(back||sent||location.hash=='#connect')$('door').hidden=true;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&film)finish()});
 const v3=V(0,0,0);
-function tags(){const on=z>1.7&&z<2.4&&$('say').hidden&&!film&&!demo&&$('door').hidden,used=[];const put=(b,x,y,zz)=>{v3.set(x,y,zz).project(cam);const w=b.offsetWidth||90,X=(v3.x+1)/2*W-w/2,Y=(1-v3.y)/2*H-44,r=[X,Y,X+w,Y+44],ok=on&&X>6&&r[2]<W-6&&Y>(W>760?86:100)&&r[3]<H-100&&!used.some(u=>r[0]<u[2]+6&&r[2]>u[0]-6&&r[1]<u[3]+5&&r[3]>u[1]-5);b.style.visibility=ok?'visible':'hidden';if(ok){used.push(r);b.style.transform=`translate(${X}px,${Y}px)`}};
+function tags(){const on=z>1.7&&z<2.4&&$('say').hidden&&!film&&!demo&&$('door').hidden,used=[];const put=(b,x,y,zz)=>{v3.set(x,y,zz).project(cam);const w=b.offsetWidth||90,X0=(v3.x+1)/2*W-w/2,X=Math.abs(v3.x)<1?Math.min(W-w-8,Math.max(8,X0)):X0,Y0=(1-v3.y)/2*H-44;let Y=Y0,r,ok=false;for(const up of b===nx?[0]:[0,-10,-20,-30,60,80]){Y=Y0-up;r=[X,Y,X+w,Y+44];ok=on&&X>6&&r[2]<W-6&&Y>(W>760?86:100)&&r[3]<H-100&&!used.some(u=>r[0]<u[2]+6&&r[2]>u[0]-6&&r[1]<u[3]+5&&r[3]>u[1]-5);if(ok)break}b.style.visibility=ok?'visible':'hidden';if(ok){used.push(r);b.style.transform=`translate(${X}px,${Y}px)`}};
  for(const l of lots)if(l.tag)put(l.tag,l.g.position.x,l.top+1,l.g.position.z);put(nx,site.position.x+6,0,site.position.z+6)}
 let last=performance.now(),tm=0;direct();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;const mv=calm?0:dt;
