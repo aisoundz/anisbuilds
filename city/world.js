@@ -1,4 +1,4 @@
-/* The city page. Only blocks that are out show here. Nothing is sent or tracked: a visitor's light is remembered on their own device. */
+/* The city page. Only blocks that are out show here. A visitor's lights are remembered on their own device. The only thing it asks for is how many people have lit each building. */
 {
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -96,11 +96,11 @@ lot(4,5,0,p=>{
  const add=(x,y,z,ry)=>{const f=new T.Mesh(new T.PlaneGeometry(1.5,1.9),flat(0x6b3413));f.position.set(x,y,z);f.rotation.y=ry;p.add(f);const fr=new T.Mesh(new T.PlaneGeometry(1.72,2.12),flat(0xb5571f));fr.position.set(x-(ry?.025:0),y,z-(ry?0:.025));fr.rotation.y=ry;p.add(fr);wins.push({f,fr})};
  for(let r=0;r<3;r++)for(let c=0;c<3;c++)add((c-1)*2.2,10.6-r*2.75,3.63,0);
  for(let r=0;r<5;r++)for(let c=0;c<3;c++)add(3.63,16-r*2.75,(1-c)*2.2,Math.PI/2);
-},{top:28,n:'AnisBuilds',t:'Home base. Turn on your light here, then go use the other buildings.',k:'connect',h:'Connect your agent',d:'Lights the chip and every street. Use HT7 Pay right inside Claude or Grok.',l:[['https://ht7pay.com/learn.html#connect','See how']]});
+},{top:28,n:'AnisBuilds',t:'Home base.',k:'connect',agent:true,l:[]});
 
 /* Apps. Each one is a building. Every person who uses it lights a window, 6 to a floor. When all are lit it grows a floor.
-   TOTAL is everyone's count. It stays 0 until a shared counter is connected, so nothing here is made up. */
-const TOTAL={pay:0,tele:0},apps={},FH=2.35,MAXF=14,floorsFor=n=>Math.min(MAXF,Math.max(4,Math.floor(n/6)+1));
+   TOTAL is everyone's real count, from the AnisBuilds connector. If it can't be reached it stays 0, so nothing here is made up. */
+const TOTAL={pay:0,tele:0,connect:0},apps={},FH=2.35,MAXF=14,floorsFor=n=>Math.min(MAXF,Math.max(4,Math.floor(n/6)+1));
 function app(k,i,j,c,crown,info){lot(i,j,0,p=>{const a=apps[k]={f:4,floors:[],glow:[],k};
  const body=std(c.body),base=std(c.base);box(p,10.6,.4,10.6,cream);box(p,9,2.6,9,base,0,.4);
  const door=flat(0x2a3d59),strip=flat(c.strip);a.door=door;a.strip=strip;a.stripOn=c.strip;for(const[x,l]of[[-2.4,2.6],[1.6,3.6]]){const m=new T.Mesh(new T.PlaneGeometry(l,1.6),door);m.position.set(x,1.6,4.52);p.add(m)}{const m=new T.Mesh(new T.PlaneGeometry(7,1.6),door);m.position.set(4.52,1.6,0);m.rotation.y=Math.PI/2;p.add(m)}
@@ -113,7 +113,7 @@ app('pay',3,6,{body:0xb9c2cd,base:0x1a1d24,strip:0xe5402f,off:0x46505e,ink:'#141
 app('tele',5,4,{body:0x74b8e4,base:0x20365c,strip:0xffffff,off:0x2c5f8c,ink:'#10223a'},(top,a)=>crownTilt(top,a,g=>{cyl(g,.2,.2,1.4,ink,-1.6);cyl(g,.2,.2,1.4,ink,1.6);box(g,7,4.6,.5,ink,0,1.2);const m=flat(0x667788,{map:canvasTex(512,330,(x,W,H)=>{x.fillStyle='#14233a';x.fillRect(0,0,W,H);[330,400,280,370].forEach((v,i)=>{x.fillStyle=i==1?'#ffb060':'#dcebf7';x.globalAlpha=i==1?1:.7;x.fillRect((W-v)/2,48+i*66,v,32)})})}),s=new T.Mesh(new T.PlaneGeometry(6.4,4),m);s.position.set(0,3.5,.27);g.add(s);a.glow.push([m,0x667788,0xffffff])}),
  {top:24,k:'tele',n:'Teleprompter',t:'Film yourself on your phone while you read your script.',l:[['/teleprompter/#get','Get it free']]});
 let demo=null;
-const used=k=>TOTAL[k]+(ON.has(k)?1:0);
+const used=k=>Math.max(TOTAL[k]+(ON.has(k)&&!REAL.has(k)?1:0),ON.has(k)?1:0),crowd=k=>TOTAL[k]?`${TOTAL[k].toLocaleString('en-US')} ${TOTAL[k]==1?'person has':'people have'} lit this building.`:'';
 function growApps(dt,t){for(const k in apps){const a=apps[k],show=!film||step>=14,want=show?1:0;a.up=a.up==null?want:calm?want:a.up+(want-a.up)*(1-Math.exp(-dt*2.2));a.lot.b.visible=a.up>.01;a.lot.b.scale.y=Math.max(.001,a.up);
   let n=film?(step>=26?Math.min(24,Math.max(0,(clockT-55.3)*8)|0):0):used(k);if(demo&&demo.k==k){const q=Math.min(1,(t-demo.t)/8);n=Math.round(q*q*60);demo.n=n}
   const F=floorsFor(n);a.f=calm?F:a.f+(F-a.f)*(1-Math.exp(-dt*3));const live=n>0;
@@ -138,21 +138,26 @@ const flow=[...Array(CN)].map((_,i)=>{const k=rnd()<.6;cars.setColorAt(i,C(k?0xf
 /* ---------- The page: look around, leave a light, zoom out ---------- */
 const KEY='anisbuilds-light';let mine=-1,film=null,litN=0;try{const v=parseInt(localStorage.getItem(KEY),10);if(v>=0&&v<24)mine=v}catch{}
 const front=[0,1,2,3,4,5,6,7,8];
-const PARTS=['pay','tele','connect'],ON=(()=>{let s=[];try{s=JSON.parse(localStorage.getItem('anisbuilds-on')||'[]')}catch{}const h=/^#on-(\w+)$/.exec(location.hash);if(h&&!s.includes(h[1]))s.push(h[1]);s=PARTS.filter(p=>s.includes(p));try{localStorage.setItem('anisbuilds-on',JSON.stringify(s))}catch{}return new Set(s)})();
-function paint(){wins.forEach((w,i)=>{const own=i==mine,on=own||film&&(i==4||(i*7)%24<litN);w.f.material.color.set(own||film&&on?0xffe2a6:on?0xffc070:0x5b2c12);w.fr.material.color.set(on?0xffb347:0x9a4a1b);w.f.scale.setScalar(on?1.08:1)});$('leave').textContent=mine<0?'Turn on my light':'See my light'}
+const PARTS=['pay','tele','connect'],load=n=>{try{return JSON.parse(localStorage.getItem(n)||'[]').filter(p=>PARTS.includes(p))}catch{return[]}},keep=(n,s)=>{try{localStorage.setItem(n,JSON.stringify([...s]))}catch{}},
+ ON=new Set(load('anisbuilds-on')),REAL=new Set(load('anisbuilds-real'));
+/* An agent sends people here with #on-connect+pay+tele: the lights it turned on by really using something. */
+let sent=false;function arrive(){const h=/^#on-([a-z+]+)$/.exec(location.hash);if(!h)return false;const p=h[1].split('+').filter(x=>PARTS.includes(x));if(!p.length)return false;p.forEach(x=>{ON.add(x);REAL.add(x)});keep('anisbuilds-on',ON);keep('anisbuilds-real',REAL);history.replaceState(null,'',location.pathname);return sent=true}arrive();
+function paint(){wins.forEach((w,i)=>{const own=i==mine,on=own||(film?i==4||(i*7)%24<litN:(i*7+3)%24<Math.min(23,TOTAL.connect));w.f.material.color.set(own||film&&on?0xffe2a6:on?0xffc070:0x5b2c12);w.fr.material.color.set(on?0xffb347:0x9a4a1b);w.f.scale.setScalar(on?1.08:1)});$('leave').textContent=mine<0?'Turn on my light':'See my light'}
 paint();
 /* 0 world, 1 chip, 2 city, 3 the window */
 let z=calm?2:1.5,zt=2,az=0,azT=0,el=0;
 const lines=[['',''],['Wait. Is that a chip?','You were never just looking at a city.'],['Welcome to the city.','Every app is a building. Use one and light it up.'],['','']];
-let at=-1;function words(){const i=Math.round(zt);if(i==at)return;at=i;const n=count();$('line').textContent=i?lines[i][0]:n>3?'Your whole city is on.':n?'That light is yours.':'Every city starts with one light.';$('sub').textContent=i==2&&n?(n>3?'Everything is on. Zoom out and see it from space.':n+' of 4 lights on. Tap a building to light the next one.'):i?lines[i][1]:n&&n<4?'It gets brighter with everything you turn on.':n?'You can see it from space.':'Turn on yours.';$('out').textContent=i==0?'Go back in':'Zoom out'}
+let at=-1;function words(){const i=Math.round(zt);if(i==at)return;at=i;const n=count(),all=n==PARTS.length,any=n||mine>=0;$('line').textContent=i==2&&sent?(all?'Your whole city is on.':'Your agent lit this up.'):i?lines[i][0]:all?'Your whole city is on.':any?'That light is yours.':'Every city starts with one light.';$('sub').textContent=i==2&&n?(all?'Zoom out and see it from space.':n+' of '+PARTS.length+' buildings lit. Tap one to light the next.'):i?lines[i][1]:all?'You can see it from space.':any?'It gets brighter with every building you light.':'Turn on yours.';$('out').textContent=i==0?'Go back in':'Zoom out'}
 const say=h=>{$('say').innerHTML='<button class="x" type="button" aria-label="Close">×</button>'+h;$('say').hidden=false;$('say').querySelector('.x').onclick=()=>$('say').hidden=true},hush=()=>{$('say').hidden=true};
 $('out').onclick=()=>{hush();azT=0;el=0;zt=Math.round(zt)==0?2:Math.max(0,Math.round(zt)-1);words()};
 $('leave').onclick=()=>{hush();const first=mine<0;azT=0;el=0;zt=3;words();if(first){const go=()=>{mine=front[Math.random()*front.length|0];try{localStorage.setItem(KEY,mine)}catch{}paint();done(true);done2()};calm?go():setTimeout(go,1700)}else{done(false);done2()}};
 const done=f=>say(`<h2>${f?'Your light is on.':'Still on.'}</h2><p>${f?"You're family now. Next, go light up the other buildings, or let me tell you when a new one goes up.":'Good to see you again.'}</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="inside" type="button">See the buildings</button><a class="btn line" href="/#news">Keep me posted</a></div>`);const done2=()=>{const b=$('inside');if(b)b.onclick=()=>{hush();zt=2;words()}};
 const halo=new T.Sprite(new T.SpriteMaterial({map:canvasTex(128,128,g=>{const q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'rgba(255,214,150,1)');q.addColorStop(.25,'rgba(255,150,60,.55)');q.addColorStop(1,'rgba(255,120,30,0)');g.fillStyle=q;g.fillRect(0,0,128,128)}),blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));halo.position.set(0,30,0);sc.add(halo);
-const count=()=>ON.size+(mine>=0?1:0);
+const count=()=>ON.size;
 /* tags */
-lots.filter(l=>l.info).forEach(l=>{const b=document.createElement('button');b.type='button';b.textContent=l.info.n;b.onclick=l.open=()=>{const f=l.info,lit=ON.has(f.k),links=f.l.map(([u,c])=>`<a class="btn${c=='On your phone'?' line':''}" data-on="${f.k}" target="_blank" rel="noopener" href="${u}">${c}</a>`).join('');say(`<h2>${f.n}</h2><p>${f.t}</p>`+(f.h?`<div class="tool${lit?' lit':''}"><b>${f.h}</b><span>${f.d}</span></div><div class="pair">${links}</div>`:`<div class="pair">${links}</div><div class="tool${lit?' lit':''}"><b>${lit?'Your window is lit.':'Use it and light a window.'}</b><span>When every window is lit, the building grows a new floor.</span></div><button class="plain ink" type="button" id="how">See how it grows</button>`));const h=$('how');if(h)h.onclick=()=>{hush();zt=2;azT=0;el=0;demo={k:f.k,t:tm,n:0}}};$('tags').append(b);l.tag=b;l.b.visible=true;l.b.scale.y=1});
+lots.filter(l=>l.info).forEach(l=>{const b=document.createElement('button');b.type='button';b.textContent=l.info.n;b.onclick=l.open=()=>{const f=l.info,lit=ON.has(f.k),links=f.l.map(([u,c])=>`<a class="btn${c=='On your phone'?' line':''}" data-on="${f.k}" target="_blank" rel="noopener" href="${u}">${c}</a>`).join('');say(f.agent?`<h2>${lit?'Your agent builds here.':'Build with your agent.'}</h2><p>${lit?'The chip and every street are on.':'Connect AnisBuilds and your agent can light this city up for you, right from your chat.'}</p>${lit?'':`<ol class="steps"><li>Copy this address.<button class="copy" type="button" id="copy"><span>connect.anisbuilds.com/mcp</span><b>Copy</b></button></li><li>In Claude or Grok, add a custom connector and paste it.</li></ol>`}<div class="ask"><span>${lit?'Ask it anytime':'Then say'}</span><b>\u201cShow me my city.\u201d</b></div>${crowd('connect')?`<p class="crowd">${crowd('connect')}</p>`:''}`
+  :`<h2>${f.n}</h2><p>${f.t}</p><div class="pair">${links}</div><div class="tool${lit?' lit':''}"><b>${lit?'Your window is lit.':'Use it and light a window.'}</b><span>${crowd(f.k)?crowd(f.k)+' ':''}When every window is lit, the building grows a new floor.</span></div><button class="plain ink" type="button" id="how">See how it grows</button>`);
+  const cp=$('copy');if(cp)cp.onclick=()=>{const u='https://connect.anisbuilds.com/mcp',done=y=>{cp.querySelector('b').textContent=y?'Copied':'Hold to copy'};navigator.clipboard?navigator.clipboard.writeText(u).then(()=>done(true),()=>done(false)):done(false)};const h=$('how');if(h)h.onclick=()=>{hush();zt=2;azT=0;el=0;demo={k:f.k,t:tm,n:0}}};$('tags').append(b);l.tag=b;l.b.visible=true;l.b.scale.y=1});
 const nx=document.createElement('button');nx.className='next';nx.type='button';nx.textContent='What should go here?';nx.onclick=()=>say('<h2>This lot is open.</h2><p>Tell me what would help you, and it could be the next thing we build.</p><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn" href="https://www.instagram.com/anis.builds/">Tell me on Instagram</a><a class="btn line" href="/#news">Keep me posted</a></div>');$('tags').append(nx);
 
 const V=(x,y,z)=>new T.Vector3(x,y,z),smooth=t=>t*t*(3-2*t),pay=lots[0].g.position;let W=1,H=1;
@@ -161,8 +166,12 @@ function place(){const K=keys(),c=Math.max(0,Math.min(2.999,z)),i=c|0,t=smooth(c
  cam.position.set(tg.x+Math.sin(a)*Math.cos(e)*d,tg.y+Math.sin(e)*d,tg.z+Math.cos(a)*Math.cos(e)*d);cam.lookAt(tg);cam.near=d>600?40:d>40?6:.6;cam.updateProjectionMatrix();sky.position.copy(cam.position);stars.position.copy(cam.position);const s=Math.max(0,Math.min(1,z-1.05));sky.material.uniforms.a.value=s;stars.material.opacity=1-s*.75;air.material.uniforms.a.value=1-s*.6}
 function size(){W=$('view').clientWidth;H=$('view').clientHeight;cam.aspect=W/H;ren.setSize(W,H,false);comp.setPixelRatio(ren.getPixelRatio());comp.setSize(W,H);place()}
 addEventListener('resize',size);
-$('say').addEventListener('click',e=>{const a=e.target.closest('[data-on]');if(!a)return;ON.add(a.dataset.on);try{localStorage.setItem('anisbuilds-on',JSON.stringify([...ON]))}catch{}const q=$('say').querySelector('.tool');if(q){q.classList.add('lit');if(a.dataset.on!='connect')q.querySelector('b').textContent='Your window is lit.'};paint();at=-1;words()});
-addEventListener('storage',()=>{try{JSON.parse(localStorage.getItem('anisbuilds-on')||'[]').forEach(p=>PARTS.includes(p)&&ON.add(p))}catch{}paint();at=-1;words()});
+$('say').addEventListener('click',e=>{const a=e.target.closest('[data-on]');if(!a)return;ON.add(a.dataset.on);try{keep('anisbuilds-on',ON)}catch{}const q=$('say').querySelector('.tool');if(q){q.classList.add('lit');if(a.dataset.on!='connect')q.querySelector('b').textContent='Your window is lit.'};paint();at=-1;words()});
+addEventListener('storage',()=>{load('anisbuilds-on').forEach(p=>ON.add(p));load('anisbuilds-real').forEach(p=>REAL.add(p));paint();at=-1;words()});
+addEventListener('hashchange',()=>{if(arrive()){finish();$('door').hidden=true;hush();zt=2;paint();at=-1;words()}else direct()});
+const direct=()=>{if(location.hash!='#connect')return;finish();$('door').hidden=true;zt=2;words();lots[0].open()};
+/* Everyone's real count, now and once a minute while the page is open. */
+const ask=()=>{if(document.hidden)return;fetch('https://connect.anisbuilds.com/api/city').then(r=>r.ok?r.json():0).then(t=>{if(!t)return;for(const k in TOTAL)TOTAL[k]=Math.max(0,Math.floor(+t[k])||0);paint();ren.shadowMap.needsUpdate=true}).catch(()=>{})};ask();setInterval(ask,60000);
 const ptr=new Map(),box0=ren.domElement;let pinch=0;const zoom=v=>{zt=Math.max(0,Math.min(3,v));words()};
 let down=[0,0];const ray=new T.Raycaster();
 box0.onclick=e=>{if(film||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;const q=box0.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-q.left)/q.width*2-1,1-(e.clientY-q.top)/q.height*2),cam);let best=null;for(const l of lots){const q=l.b.visible&&ray.intersectObject(l.b,true)[0];if(q&&(!best||q.distance<best[0]))best=[q.distance,l]}if(best)best[1].open()};
@@ -179,12 +188,12 @@ function play(){hush();demo=null;$('door').hidden=true;film={};step=-1;litN=0;qu
 function finish(){if(!film)return;film=null;document.body.classList.remove('film');$('cap').classList.remove('on');zt=2;at=-1;words();paint();const v=setInterval(()=>{song.volume=Math.max(0,song.volume-.08);if(!song.volume){song.pause();clearInterval(v)}},50)}
 function roll(){const t=quiet?(performance.now()-t0)/1000:song.currentTime;clockT=t;let i=0;while(i+1<reel.length&&reel[i+1][0]<=t)i++;if(i!=step){step=i;zt=reel[i][1];const w=reel[i][2],c=$('cap');c.classList.remove('on');if(w)setTimeout(()=>{if(film){c.textContent=w;c.classList.add('on')}},step?160:0)}if(step>=lightsUp){const n=Math.min(24,Math.floor((t-55.3)*8.5));if(n!=litN){litN=n;paint()}}if(t>66.5||song.ended)finish()}
 $('enter').onclick=play;$('again').onclick=play;$('skip').onclick=finish;$('straight').onclick=()=>{$('door').hidden=true;seen()};
-let back=mine>=0;try{back=back||localStorage.getItem('anisbuilds-seen')=='1'}catch{}if(back||/^#on-/.test(location.hash))$('door').hidden=true;
+let back=mine>=0;try{back=back||localStorage.getItem('anisbuilds-seen')=='1'}catch{}if(back||sent||location.hash=='#connect')$('door').hidden=true;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&film)finish()});
 const v3=V(0,0,0);
 function tags(){const on=z>1.7&&z<2.4&&$('say').hidden&&!film&&!demo&&$('door').hidden,used=[];const put=(b,x,y,zz)=>{v3.set(x,y,zz).project(cam);const w=b.offsetWidth||90,X=(v3.x+1)/2*W-w/2,Y=(1-v3.y)/2*H-44,r=[X,Y,X+w,Y+44],ok=on&&X>6&&r[2]<W-6&&Y>(W>760?86:100)&&r[3]<H-100&&!used.some(u=>r[0]<u[2]+6&&r[2]>u[0]-6&&r[1]<u[3]+5&&r[3]>u[1]-5);b.style.visibility=ok?'visible':'hidden';if(ok){used.push(r);b.style.transform=`translate(${X}px,${Y}px)`}};
  for(const l of lots)if(l.tag)put(l.tag,l.g.position.x,l.top+1,l.g.position.z);put(nx,site.position.x+6,0,site.position.z+6)}
-let last=performance.now(),tm=0;
+let last=performance.now(),tm=0;direct();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;const mv=calm?0:dt;
  if(film)roll();const top=film?reel[Math.max(0,step)][3]:1.1;z+=calm?zt-z:Math.max(-top*dt,Math.min(top*dt,(zt-z)*(1-Math.exp(-dt*(film?1.3:2.6)))));az+=(azT-az)*(1-Math.exp(-dt*5));if(!calm&&!ptr.size&&zt<2.5)azT+=dt*.012;
  const wired=ON.has('connect')||film;coreM.color.setHex(wired?0xfff0cc:0xc98f55);
