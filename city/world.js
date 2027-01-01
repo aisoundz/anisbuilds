@@ -6,8 +6,8 @@ try{
 const T=THREE,C=x=>new T.Color(x);
 
 /* ---------- Scene ---------- */
-const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-ren.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.5:1.75));
+const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+ren.setPixelRatio(Math.min(devicePixelRatio,2)); /* full detail; frame() steps down only if a device can't keep up */
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;
 $('view').prepend(ren.domElement);
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.3,9000);
@@ -15,13 +15,14 @@ sc.background=C(0x050d1c);
 sc.add(new T.HemisphereLight(0x8fc4ee,0x33406a,.72));
 const sun=new T.DirectionalLight(0xffc090,1.0);sun.position.set(100,80,78);sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-80,right:80,top:80,bottom:-80,far:300});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0008;sc.add(sun);
-const comp=new T.EffectComposer(ren);comp.addPass(new T.RenderPass(sc,cam));
+const comp=new T.EffectComposer(ren,ren.capabilities.isWebGL2?new T.WebGLMultisampleRenderTarget(256,256,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat}):undefined); /* smooth edges */
+comp.addPass(new T.RenderPass(sc,cam));
 const bloom=new T.UnrealBloomPass(new T.Vector2(256,256),.45,.5,.88);comp.addPass(bloom);
 
 const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.75,...o}),flat=(c,o={})=>new T.MeshBasicMaterial({color:c,...o});
 const box=(p,w,h,d,m,x=0,y=0,z=0)=>{const e=new T.Mesh(new T.BoxGeometry(w,h,d),m);e.position.set(x,y+h/2,z);e.castShadow=e.receiveShadow=true;p.add(e);return e};
 const cyl=(p,r,R,h,m,x=0,y=0,z=0,n=40)=>{const e=new T.Mesh(new T.CylinderGeometry(r,R,h,n),m);e.position.set(x,y+h/2,z);e.castShadow=e.receiveShadow=true;p.add(e);return e};
-const canvasTex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=8;return t};
+const canvasTex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=Math.min(16,ren.capabilities.getMaxAnisotropy());return t};
 
 /* sky dome, stars, planet */
 const sky=new T.Mesh(new T.SphereGeometry(4500,32,20),new T.ShaderMaterial({side:T.BackSide,transparent:true,depthWrite:false,uniforms:{a:{value:0}},
@@ -115,9 +116,9 @@ function app(k,i,j,c,crown,info){lot(i,j,0,p=>{const a=apps[k]={f:4,floors:[],gl
  a.off=c.off;const top=a.top=new T.Group();p.add(top);box(top,7,2.5,7,body);box(top,7.4,.35,7.4,strip,0,2.5);a.sign=sign(top,info.n,6.5,1.75,0,1.3,3.53,0,c.ink);crown(top,a)},info);apps[k].lot=lots[lots.length-1]}
 const crownTilt=(top,a,f)=>{const g=new T.Group();g.position.set(0,2.85,0);g.rotation.y=Math.PI/4;top.add(g);f(g,a)};
 app('pay',3,6,{body:0xb9c2cd,base:0x1a1d24,strip:0xe5402f,off:0x46505e,ink:'#14192a'},(top,a)=>crownTilt(top,a,g=>{box(g,6.4,4.1,.5,ink,0,.3);box(g,6.42,.8,.52,flat(0xe5402f),0,3);const chip=flat(0x6d5a3a);a.glow.push([chip,0x6d5a3a,0xffd08a]);box(g,1.1,.85,.6,chip,-1.9,1.3);box(g,2.2,.25,.56,cream,1.6,1)}),
- {top:24,k:'pay',n:'HT7 Pay',t:'Tell an agent what you need. It shops, and you pay with practice money.',l:[['https://ht7pay.com','Try it'],['https://ht7pay.com/get','On your phone']]});
-app('tele',5,4,{body:0x74b8e4,base:0x20365c,strip:0xffffff,off:0x2c5f8c,ink:'#10223a'},(top,a)=>crownTilt(top,a,g=>{cyl(g,.2,.2,1.4,ink,-1.6);cyl(g,.2,.2,1.4,ink,1.6);box(g,7,4.6,.5,ink,0,1.2);const m=flat(0x667788,{map:canvasTex(512,330,(x,W,H)=>{x.fillStyle='#14233a';x.fillRect(0,0,W,H);[330,400,280,370].forEach((v,i)=>{x.fillStyle=i==1?'#ffb060':'#dcebf7';x.globalAlpha=i==1?1:.7;x.fillRect((W-v)/2,48+i*66,v,32)})})}),s=new T.Mesh(new T.PlaneGeometry(6.4,4),m);s.position.set(0,3.5,.27);g.add(s);a.glow.push([m,0x667788,0xffffff])}),
- {top:24,k:'tele',n:'Teleprompter',t:'Film yourself on your phone while you read your script.',l:[['/teleprompter/#get','Get it free']]});
+ {top:24,k:'pay',n:'HT7 Pay',t:'Learn how to pay with an agent. You set the limit, and nothing happens without your yes. No card needed.',l:[['https://ht7pay.com','Try it'],['https://ht7pay.com/get','On your phone']]});
+app('tele',5,4,{body:0x74b8e4,base:0x20365c,strip:0xa4bdd2,off:0x2c5f8c,ink:'#10223a'},(top,a)=>crownTilt(top,a,g=>{cyl(g,.2,.2,1.4,ink,-1.6);cyl(g,.2,.2,1.4,ink,1.6);box(g,7,4.6,.5,ink,0,1.2);const m=flat(0x667788,{map:canvasTex(512,330,(x,W,H)=>{x.fillStyle='#14233a';x.fillRect(0,0,W,H);[330,400,280,370].forEach((v,i)=>{x.fillStyle=i==1?'#ffb060':'#dcebf7';x.globalAlpha=i==1?1:.7;x.fillRect((W-v)/2,48+i*66,v,32)})})}),s=new T.Mesh(new T.PlaneGeometry(6.4,4),m);s.position.set(0,3.5,.27);g.add(s);a.glow.push([m,0x667788,0xffffff])}),
+ {top:24,k:'tele',n:'Teleprompter',t:'Film yourself, or record your voice, while you read your script.',l:[['/teleprompter/#get','Get it free']]});
 let demo=null;
 const used=k=>Math.max(TOTAL[k]+(ON.has(k)&&!REAL.has(k)?1:0),ON.has(k)?1:0),crowd=k=>TOTAL[k]?`${TOTAL[k].toLocaleString('en-US')} ${TOTAL[k]==1?'window is':'windows are'} lit in this building.`:'';
 function growApps(dt,t){for(const k in apps){const a=apps[k],show=!film||clockT>=at1(3)+(k=='pay'?.1:.7),want=show?1:0;a.up=a.up==null?want:calm?want:a.up+(want-a.up)*(1-Math.exp(-dt*2.2));a.lot.b.visible=a.up>.01;a.lot.b.scale.y=Math.max(.001,a.up);
@@ -194,13 +195,13 @@ box0.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p||film)return;if(ptr.si
 box0.onpointerup=box0.onpointercancel=e=>{ptr.delete(e.pointerId);pinch=0};
 box0.addEventListener('wheel',e=>{e.preventDefault();if(film)return;zoom(zt-e.deltaY*.0016)},{passive:false});
 /* The opening. opening.mp3 is the clock. SAY holds when each line starts. SHOT gives each line its picture: [zoom, camera speed, what to look at, how close]. */
-const SAY=[[2.0,"Every city starts with a single light."],[5.51,"I turned this one on."],[8.41,"Look around. Every building here is an app we made."],[12.74,"One lets you practice paying with an agent."],[15.71,"One helps you tell your story on camera."],[18.84,"And that empty lot? That's the next one. You tell us what to build."],[24.64,"Here's how you play."],[26.29,"Use an app, and you light a window."],[29.66,"Light every window, and the building grows."],[34.04,"There's no controller. You play by using something real."],[39.35,"Now pull back."],[40.92,"See those streets? Every one of them is a wire."],[44.91,"This whole city is a computer chip."],[53.01,"But a chip can't do anything without power."],[58.56,"That's where you come in."],[61.13,"One light started this city."],[64.22,"Now it's your turn."],[66.4,"Take your spot on the block."],[68.8,"And turn on your light."],[73.51,"Welcome to AnisBuilds."]];
-const START=7.81,REVEAL=47.81,FULL=71.81,OVER=79.71;
+const SAY=[[2.0,"Every city starts with a single light."],[5.1,"I turned this one on."],[8.1,"Look around. Every building here is an app we made."],[11.85,"One lets you practice paying with an agent."],[14.55,"One helps you tell your story on camera."],[17.3,"And that empty lot? That's the next one. You tell us what to build."],[22.6,"Here's how you play."],[23.95,"Use an app, and you light a window."],[26.85,"Light every window, and the building grows."],[30.2,"There's no controller. You play by using something real."],[34.5,"Now pull back."],[36.2,"See those streets? Every one of them is a wire."],[39.95,"This whole city is a computer chip."],[47.72,"But a chip can't do anything without power."],[51.02,"That's where you come in."],[53.02,"One light started this city."],[55.27,"Now it's your turn."],[56.87,"Take your spot on the block."],[58.78,"And turn your light on."],[62.53,"Welcome to AnisBuilds."]];
+const START=7.50,REVEAL=42.17,FULL=60.83,OVER=68.73;
 const SHOT=[[3,.3],[3,.3],[2,.3],[2,.2,'pay',.5],[2,.2,'tele',.5],[2,.2,'site',.6],[2,.2],[2,.2,'pay',.34],[2,.2,'both',.98],[2,.2,'both',.98],[1.72,.2],[1.5,.16],[1,.42],[1,.3],[1.3,.1],[3,1.1],[3,1.1],[3,1.1],[3,1.1],[2,.5,'both',.98]];
 const at1=n=>SAY[n-1][0],reel=[[0,3,'',.3]];SAY.forEach(([s,w],i)=>{const k=SHOT[i];if(i==2)reel.push([START,2,'',.34]);if(i==13)reel.push([REVEAL,1,'',.42]);if(i==19)reel.push([FULL,2,'',.5,'both',.98]);reel.push([s,k[0],w,k[1],k[2],k[3]])});reel.push([at1(20)+4,2,'',.5,'both',.98]);
 /* How many windows are lit in an app while he explains the game: one, then all of them, then new floors. */
 const crowdAt=k=>{const s=clockT,a=at1(8)+1.3,b=at1(9)+.35;return s<a?0:s<b?(k=='pay'?1:0):Math.round(1+Math.pow(Math.min(1,(s-b)/4.2),1.5)*(k=='pay'?65:47))};
-const song=new Audio('opening.mp3?v=2');song.preload='auto';let clockT=0,step=-1,t0=0,quiet=false;
+const song=new Audio('opening.mp3?v=3');song.preload='auto';let clockT=0,step=-1,t0=0,quiet=false;
 const seen=()=>{try{localStorage.setItem('anisbuilds-seen','1')}catch{}};
 function play(){hush();demo=null;$('door').hidden=true;film={};step=-1;litN=0;quiet=false;document.body.classList.add('film');z=zt=3;az=azT=0;el=0;paint();t0=performance.now();song.currentTime=0;song.volume=1;const p=song.play();if(p)p.catch(()=>{quiet=true;t0=performance.now()});seen()}
 function finish(){if(!film)return;film=null;document.body.classList.remove('film');$('cap').classList.remove('on');zt=2;at=-1;words();paint();const v=setInterval(()=>{song.volume=Math.max(0,song.volume-.08);if(!song.volume){song.pause();clearInterval(v)}},50)}
@@ -211,8 +212,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&film)finis
 const v3=V(0,0,0);
 function tags(){const on=z>1.7&&z<2.4&&$('say').hidden&&!film&&!demo&&$('door').hidden,used=[];const put=(b,x,y,zz)=>{v3.set(x,y,zz).project(cam);const w=b.offsetWidth||90,X0=(v3.x+1)/2*W-w/2,X=Math.abs(v3.x)<1?Math.min(W-w-8,Math.max(8,X0)):X0,Y0=(1-v3.y)/2*H-44;let Y=Y0,r,ok=false;for(const up of b===nx?[0]:[0,-10,-20,-30,60,80]){Y=Y0-up;r=[X,Y,X+w,Y+44];ok=on&&X>6&&r[2]<W-6&&Y>(W>760?86:100)&&r[3]<H-100&&!used.some(u=>r[0]<u[2]+6&&r[2]>u[0]-6&&r[1]<u[3]+5&&r[3]>u[1]-5);if(ok)break}b.style.visibility=ok?'visible':'hidden';if(ok){used.push(r);b.style.transform=`translate(${X}px,${Y}px)`}};
  for(const l of lots)if(l.tag)put(l.tag,l.g.position.x,l.top+1,l.g.position.z);put(nx,site.position.x+6,0,site.position.z+6)}
-let last=performance.now(),tm=0,dim=1;direct();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;const mv=calm?0:dt;
+let last=performance.now(),tm=0,dim=1,lag=0,seenF=0;direct();
+function frame(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(raw<250){lag+=(raw-lag)*.05;if(++seenF>90&&lag>40&&ren.getPixelRatio()>1){ren.setPixelRatio(Math.max(1,ren.getPixelRatio()*.8));size();seenF=0;lag=0}}tm+=dt;const mv=calm?0:dt;
  if(film)roll();const top=film?reel[Math.max(0,step)][3]:1.1;z+=calm?zt-z:Math.max(-top*dt,Math.min(top*dt,(zt-z)*(1-Math.exp(-dt*(film?1.3:2.6)))));az+=(azT-az)*(1-Math.exp(-dt*5));if(!calm&&!ptr.size&&zt<2.5)azT+=dt*(film?clockT<at1(11)?.009:clockT<FULL?-azT*.5:.02:.012);
  const wired=ON.has('connect')||film;coreM.color.setHex(wired?0xfff0cc:0xc98f55).multiplyScalar(.25+.75*dim);
  const pul=.62+(ON.has('connect')&&!film?.62+.12*Math.sin(tm*3):0)+(z<1.6?.4:0)+.06*Math.sin(tm*2)+(film&&(clockT>at1(12)+1.3&&clockT<at1(14)||clockT>FULL)?.9+.3*Math.sin(tm*5)-.25:0);{const t=clockT,hit=s=>t>s?Math.exp(-(t-s)*.5):0,w=!film?0:t<at1(12)+1.2?0:t<REVEAL?.28+.3*Math.min(1,(t-at1(12)-1.2)/(REVEAL-at1(12)-1.2)):t<FULL?.5+.5*hit(REVEAL):.3+.6*hit(FULL);glowO.opacity=w*dim*(.88+.12*Math.sin(tm*4));glowB.opacity=w*dim*(.88+.12*Math.sin(tm*4+2));wireGlow.forEach(g=>g.visible=w>0)}

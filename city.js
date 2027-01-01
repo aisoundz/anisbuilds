@@ -3,7 +3,7 @@
    phone: a page that puts it on a phone, if it has one. Shows a second link.
    look: a drawing from LOOKS below. Leave it out to get a plain building. */
 window.BLOCKS = window.BLOCKS || [
-  { name: 'HT7 Pay', look: 'pay', tag: 'Free practice', text: 'Tell an agent what you need and set a limit. It finds real products, and you pay with practice money.', url: 'https://ht7pay.com', cta: 'Try HT7 Pay', phone: 'https://ht7pay.com/get' },
+  { name: 'HT7 Pay', look: 'pay', tag: 'Free practice', text: 'Tell an agent what you need and set a limit. It finds real products, and nothing happens without your yes. No card needed.', url: 'https://ht7pay.com', cta: 'Try HT7 Pay', phone: 'https://ht7pay.com/get' },
   { from: '2027-01-12T07:00:00-08:00', name: 'AnisBuilds Teleprompter', look: 'prompter', tag: 'Free', text: 'Film yourself on your phone while you read your script. Read it like a no-look pass.', url: '/teleprompter/#get', cta: 'Get it free' }
 ];
 {
