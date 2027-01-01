@@ -20,7 +20,7 @@ h1,h2{margin:0;font-size:24px;line-height:1.05}h1{white-space:nowrap}.home{color
 .red{background:#e0261b}.white{background:#fff;color:#000}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .top div{display:flex;gap:8px}.top div button{padding:0 13px}
-.go{display:grid;grid-template-columns:1fr 1fr;gap:10px}.go button{min-height:58px}.go.one{grid-template-columns:1fr}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:10px}.go button{min-height:58px}.go.one{grid-template-columns:1fr}.three #film{grid-column:1/-1}.go button{padding:0 8px}
 .note{margin:0;color:#c9c9c9;font-size:15px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -75,6 +75,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
 .page>*{flex:none}
 .shot{flex:1 1 0!important;min-height:0;position:relative;overflow:hidden;border-radius:16px;background:#111}
 #take{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#tune{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:28px}#hear{width:min(300px,76vw)}
 #saveMsg{text-align:center}
 #guide .list{gap:14px;padding-bottom:8px}#guide p,#guide ol{margin:0}#guide li{margin-bottom:10px}#guide ol{padding-left:22px}
 #gName{font-size:32px}#gName small{display:block;font-size:17px;font-weight:600;color:#c9c9c9;margin-bottom:4px}#guide .big{font-size:20px;font-weight:600;color:#ff8a80;line-height:1.3}
@@ -115,11 +116,11 @@ h3{margin:8px 0 6px;font-size:18px;line-height:1.2}#install p+p{margin-top:6px}#
       <label class="pick"><span>Countdown</span><select id="delay"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
       <label class="pick"><span>Picture<small>4K makes much bigger files</small></span><select id="quality"><option value="hd">Full HD</option><option value="4k">4K if available</option></select></label>
       <label class="pick" id="micRow" hidden><span>Microphone</span><select id="mics"><option value="">Automatic</option></select></label>
-      <div class="pick"><span>Version 11</span><button id="help">How to use it</button></div>
+      <div class="pick"><span>Version 12</span><button id="help">How to use it</button></div>
     </details>
   </div>
   <p id="msg" role="status" hidden></p>
-  <div class="go"><button id="read" class="white">Just read</button><button id="film" class="red">Read and film</button></div>
+  <div class="go three"><button id="film" class="red">Read and film</button><button id="talk" class="white">Record my voice</button><button id="read">Just read</button></div>
 </main>
 
 <section id="get" class="page" hidden aria-label="Get the teleprompter">
@@ -144,7 +145,7 @@ h3{margin:8px 0 6px;font-size:18px;line-height:1.2}#install p+p{margin-top:6px}#
     <h2 id="gName"><small>AnisBuilds</small>Teleprompter</h2>
     <p class="big">Read it like a no-look pass.</p>
     <p id="inApp" class="warn" hidden>You opened this inside another app, where the camera may not work. Open the menu there and choose to open it in Safari or Chrome.</p>
-    <ol><li><b>Paste your script.</b> Set the speed and text size.</li><li><b>Tap Read and film.</b> Your words scroll near the lens while the front camera films you. They never show up in the video.</li><li><b>Tap Save video.</b> On iPhone, choose Save Video to put it in Photos.</li></ol>
+    <ol><li><b>Paste your script.</b> Set the speed and text size.</li><li><b>Tap Read and film.</b> Your words scroll near the lens while the front camera films you. They never show up in the video. For sound only, tap <b>Record my voice</b>.</li><li><b>Tap Save.</b> On iPhone, choose Save Video to put a video in Photos, or Save to Files for a voice recording.</li></ol>
     <p id="install"><button id="toGet">Put it on my Home Screen</button></p>
     <h3>Free, and private</h3><p>No account, no ads, no watermark. Your scripts and videos stay on your phone, so save the ones you want to keep. The first time you use it, one window lights up in the <a href="/city/">AnisBuilds city</a>. That sends a random number, never your script or video.</p>
     <p><a href="https://anisbuilds.com/">More from AnisBuilds</a></p>
@@ -171,7 +172,7 @@ h3{margin:8px 0 6px;font-size:18px;line-height:1.2}#install p+p{margin-top:6px}#
 
 <section id="done" class="page" hidden aria-label="Your take">
   <header class="top"><h2>Your take</h2><button id="shutTake">Close</button></header>
-  <div class="shot"><video id="take" controls playsinline></video></div>
+  <div class="shot"><video id="take" controls playsinline></video><div id="tune" hidden><svg viewBox="0 0 120 60" width="180" aria-hidden="true"><path d="M8 26v8M21 18v24M34 8v44M47 20v20M60 4v52M73 16v28M86 9v42M99 20v20M112 26v8" stroke="#e0261b" stroke-width="6" stroke-linecap="round"/></svg><audio id="hear" controls></audio></div></div>
   <p id="saveMsg" class="note" role="status"></p>
   <div class="go"><button id="again">Film again</button><button id="save" class="red">Save video</button></div>
 </section>
@@ -190,7 +191,7 @@ const $=i=>document.getElementById(i), KEY='phone-prompter';
 const box=$('script'), stage=$('stage'), text=$('text'), pad=$('pad');
 const views=['home','get','guide','stage','done','shelf'], go=v=>views.forEach(i=>$(i).hidden=i!==v);
 let pos=0, height=1, readY=100, running=false, last=0, rate=1, ended=0;     // scrolling
-let stream=null, mic=null, desk=null, facing='user', opening=false, lock=null; // camera and sound
+let solo=false, stream=null, mic=null, desk=null, facing='user', opening=false, lock=null; // camera and sound
 let rec=null, chunks=[], started=0, timer=0, run=null, look=0, wrap=null;               // recording
 let cur=null, file=null, url='', sure=false, fromList=false;                                 // the take on screen
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -206,7 +207,7 @@ if('serviceWorker' in navigator){
 const VAL=['speed','size','sens','delay','quality'], ON=['voice','studio','auto'];
 let lift=1, micId='', scripts=[], fresh=true;
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');fresh=!s.v&&!s.script;if(s.script)box.value=s.script;VAL.forEach(k=>s[k]&&($(k).value=s[k]));ON.forEach(k=>typeof s[k]==='boolean'&&(k!=='voice'||s.v>=5)&&($(k).checked=s[k]));lift=+s.lift||1;micId=s.mic||'';scripts=Array.isArray(s.scripts)?s.scripts:[]}catch{}
-function store(){try{const s={v:11,script:box.value,lift,mic:micId,scripts};VAL.forEach(k=>s[k]=$(k).value);ON.forEach(k=>s[k]=$(k).checked);localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
+function store(){try{const s={v:12,script:box.value,lift,mic:micId,scripts};VAL.forEach(k=>s[k]=$(k).value);ON.forEach(k=>s[k]=$(k).checked);localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
 const CUE=/[\[(][A-Z][A-Z ,.!'-]*[\])]/g; // (PAUSE) or [SMILE]: shown in blue, not counted
 const count=()=>(box.value.replace(CUE,' ').trim().match(/\S+/g)||[]).length;
 let total=0; const words=()=>total;
@@ -247,7 +248,7 @@ const follow=()=>desk&&$('voice').checked&&desk.sure(); // until it has clearly 
 function roll(on){running=on;if(on)ended=0;label();if(!on){$('cue').classList.remove('wait');hold(rec?.state==='recording'&&!ended?'Paused. Tap to go on':'')}if(on){rate=follow()?0:1;last=performance.now();cancelAnimationFrame(loop);loop=requestAnimationFrame(tick);clearInterval(beat);beat=setInterval(()=>{if(!running)clearInterval(beat);else if(performance.now()-last>60)step()},50)}}
 function label(){
   const r=rec?.state==='recording';
-  $('play').textContent=timer?'Cancel':r?'Stop filming':stream?'Start filming':running?'Pause':'Start';
+  $('play').textContent=timer?'Cancel':r?(solo?'Stop recording':'Stop filming'):stream?(solo?'Start recording':'Start filming'):running?'Pause':'Start';
   stage.classList.toggle('clean',r&&(running||!!ended)); stage.classList.toggle('live',r);
   $('play').className=stream?'red':'white';
 }
@@ -323,9 +324,9 @@ const eye=document.createElement('canvas'); eye.width=eye.height=24;
 function watch(){ // one useful hint at a time, before filming only
   clearInterval(look); look=setInterval(()=>{
     if(!stream||timer||rec)return;
-    let m=''; try{const c=eye.getContext('2d',{willReadFrequently:true});c.drawImage($('cam'),0,0,24,24);const d=c.getImageData(0,0,24,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;s/=576;
+    let m=''; if(!solo)try{const c=eye.getContext('2d',{willReadFrequently:true});c.drawImage($('cam'),0,0,24,24);const d=c.getImageData(0,0,24,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;s/=576;
       if($('cam').videoWidth&&s<78)m=stage.classList.contains('light')?'Still dark. Face a lamp or a window.':'It is dark here. Face a lamp, or tap Screen light.'}catch{}
-    if(desk?.dead())m='No sound from the microphone. Close and open the camera again.';else if(desk?.hot())m='Too loud. Move back a little.'; tip(m);
+    if(desk?.dead())m=solo?'No sound from the microphone. Close this and tap Record my voice again.':'No sound from the microphone. Close and open the camera again.';else if(desk?.hot())m='Too loud. Move back a little.'; tip(m);
   },700);
 }
 async function awake(){try{lock=await navigator.wakeLock.request('screen');if(!navigator.standalone)$('awake').pause()}catch{if(!stream)$('awake').play().catch(()=>{})}}
@@ -333,12 +334,12 @@ function openStage(){
   text.replaceChildren(); const src=box.value.trim(); let at=0;
   for(const m of src.matchAll(CUE)){const i=document.createElement('i');i.textContent=m[0];text.append(src.slice(at,m.index),i);at=m.index+m[0].length}
   text.append(src.slice(at)); longest=[...new Set(src.match(/\S+/g)||[])].sort((a,b)=>b.length-a.length).slice(0,12); go('stage');
-  stage.classList.toggle('filming',!!stream); if(!stream)stage.classList.remove('light'); $('lamp').setAttribute('aria-pressed',stage.classList.contains('light')); $('cam').hidden=$('view').hidden=$('camRow').hidden=!stream; $('meter').hidden=!desk; pos=ended=0; tip(''); layout(); label();
+  const eyes=!!stream&&!solo; stage.classList.toggle('filming',eyes); if(!eyes)stage.classList.remove('light'); $('lamp').setAttribute('aria-pressed',stage.classList.contains('light')); $('cam').hidden=$('view').hidden=$('camRow').hidden=!eyes; $('meter').hidden=!desk; pos=ended=0; tip(''); layout(); label();
 }
 function shut(){
   running=false; ended=0; stopCount(); clearInterval(look); clearInterval(run); if(rec?.state==='recording'){rec.onstop=null;try{rec.stop()}catch{}} rec=null; hold(''); $('rec').hidden=true;
   desk?.stop(); desk=null; mic?.getTracks().forEach(t=>t.stop()); mic=null;
-  stream?.getTracks().forEach(t=>t.stop()); stream=null; cancelAnimationFrame(paint); shown=-1; $('cam').srcObject=null; $('view').width=$('view').height=1;
+  stream?.getTracks().forEach(t=>t.stop()); stream=null; solo=false; cancelAnimationFrame(paint); shown=-1; $('cam').srcObject=null; $('view').width=$('view').height=1;
   lock?.release().catch(()=>{}); lock=null; $('awake').pause();
 }
 function home(){shut();go('home')}
@@ -347,8 +348,21 @@ function ready(){say('');if(words())return true;say('Paste your script first.');
 $('read').onclick=async()=>{
   if(!ready()||opening)return; opening=true; const ctx=$('voice').checked?newCtx():null; $('awake').play().catch(()=>{}); awake();
   if(ctx)try{mic=await ask({audio:micAsk()});desk=soundDesk(ctx,mic);listMics()}catch{ctx.close().catch(()=>{})} // no mic: steady speed
-  opening=false; openStage(); if($('voice').checked&&!desk)tip('No microphone here, so it scrolls at a steady speed.');
+  opening=false; openStage(); tip($('voice').checked&&!desk?'No microphone here, so it scrolls at a steady speed.':'This only scrolls the words. It does not record.');
 };
+async function voice(){ // same as filming, without the camera
+  if(!ready()||opening)return; opening=true; const ctx=newCtx();
+  try{
+    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw 0;
+    say('Opening the microphone.'); stream=await ask({audio:micAsk()}); solo=true; say('');
+    if(ctx)try{desk=soundDesk(ctx,stream)}catch{} awake(); openStage(); watch(); listMics();
+  }catch(e){
+    if(!desk)ctx?.close().catch(()=>{}); home();
+    say(e?.name==='NotFoundError'?'No microphone was found on this device.':e?.name==='NotReadableError'||e?.name==='AbortError'||e?.name==='Slow'?'The microphone did not open. Close any other app using it, then tap Record my voice again.':'The microphone is blocked. Allow it for this page, then tap Record my voice again. If you opened this inside another app, open it in Safari or Chrome.');
+  }
+  opening=false;
+}
+$('talk').onclick=voice;
 async function film(){
   if(!ready()||opening)return; opening=true; const ctx=newCtx();
   try{
@@ -382,15 +396,15 @@ const badge=()=>allTakes().then(a=>{const n=a.filter(t=>!t.saved).length;$('take
 allTakes().then(a=>a.forEach(t=>t.saved&&Date.now()-t.saved>3*864e5&&drop(t.id)));
 
 function record(){
-  try{roll3()}catch(e){console.warn(e);home();say('Filming did not start. Tap Read and film to try again.')}
+  const s=solo; try{roll3()}catch(e){console.warn(e);home();say(s?'Recording did not start. Tap Record my voice to try again.':'Filming did not start. Tap Read and film to try again.')}
 }
 function roll3(){
-  const type=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-  const good=$('studio').checked&&desk?.track(), v=stream.getVideoTracks()[0], big=(v.getSettings().height||0)*(v.getSettings().width||0)>3e6;
-  const feed=new MediaStream([v,good||stream.getAudioTracks()[0]]), t={id:Date.now(),type,secs:0,name:box.value.trim().slice(0,60),studio:!!good}; let n=0;
+  const type=(solo?['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm']:['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm']).find(t=>MediaRecorder.isTypeSupported(t));
+  const good=$('studio').checked&&desk?.track(), v=stream.getTracks().find(t=>t.kind===(solo?'audio':'video')), big=!solo&&(v.getSettings().height||0)*(v.getSettings().width||0)>3e6;
+  const feed=new MediaStream([...(solo?[]:[v]),good||stream.getAudioTracks()[0]]), t={id:Date.now(),type,secs:0,name:box.value.trim().slice(0,60),studio:!!good,solo}; let n=0;
   chunks=[]; tip('');
   const make=o=>new MediaRecorder(feed,{...(type&&{mimeType:type}),...o});
-  try{rec=make({videoBitsPerSecond:big?4e7:16e6,audioBitsPerSecond:192000,videoKeyFrameIntervalDuration:1000})}catch{rec=make({})}
+  try{rec=make(solo?{audioBitsPerSecond:256000}:{videoBitsPerSecond:big?4e7:16e6,audioBitsPerSecond:192000,videoKeyFrameIntervalDuration:1000})}catch{rec=make({})}
   t.type=rec.mimeType||type; putTake(t); const mine=chunks;
   rec.ondataavailable=e=>{if(!e.data.size)return;mine.push(e.data);const k=n++;db('readwrite',(_,b)=>b.put(e.data,[t.id,k])).catch(()=>{t.loose=true})}; // loose: this phone could not store it
   rec.onerror=finish;
@@ -406,7 +420,7 @@ function roll3(){
 function finish(){if(rec?.state==='recording'){running=false;const w=wrap;try{rec.stop()}catch{}setTimeout(()=>w?.(),5000)}} // the timeout covers a recorder that never reports back
 
 // Turn the phone's streaming-style recording into a normal video file. Copies picture and sound untouched.
-async function tidy(raw){
+async function tidy(raw,sound){
   const M=await import('./mediabunny-1.66.8.min.js'); const parts=[]; let size=0, fixes=[];
   const sink=new WritableStream({write({data,position}){if(position===size){parts.push(new Blob([data]));size+=data.length}else fixes.push([position,new Blob([data])])}});
   const input=new M.Input({source:new M.BlobSource(raw),formats:M.ALL_FORMATS}), output=new M.Output({format:new M.Mp4OutputFormat({fastStart:false}),target:new M.StreamTarget(sink,{chunked:true,chunkSize:4<<20})});
@@ -414,8 +428,8 @@ async function tidy(raw){
   await c.execute(); let b=new Blob(parts);
   for(const [p,d] of fixes)b=new Blob([b.slice(0,p),d,b.slice(p+d.size)]);
   const back=new M.Input({source:new M.BlobSource(b),formats:M.ALL_FORMATS}); // read it back before trusting it
-  const length=async f=>await f.computeDuration()-Math.max(0,await f.getFirstTimestamp()); const [x,y]=await Promise.all([length(input),length(back)]); if(Math.abs(x-y)>.5||!(await back.getPrimaryVideoTrack())||!!(await input.getPrimaryAudioTrack())!==!!(await back.getPrimaryAudioTrack()))throw Error(`check ${x} ${y}`);
-  return b.slice(0,b.size,'video/mp4');
+  const length=async f=>await f.computeDuration()-Math.max(0,await f.getFirstTimestamp()); const [x,y]=await Promise.all([length(input),length(back)]); if(Math.abs(x-y)>.5||!sound&&!(await back.getPrimaryVideoTrack())||!!(await input.getPrimaryAudioTrack())!==!!(await back.getPrimaryAudioTrack()))throw Error(`check ${x} ${y}`);
+  return b.slice(0,b.size,sound?'audio/mp4':'video/mp4');
 }
 async function hears(b){ // true, false, or null when it cannot tell
   try{
@@ -425,39 +439,39 @@ async function hears(b){ // true, false, or null when it cannot tell
     let top=0; for(let i=0;i<d.length;i+=2)top=Math.max(top,Math.abs(d[i])); return top>.003;
   }catch(e){console.warn('sound check',e);return null}
 }
-function dropTake(){$('take').pause();$('take').removeAttribute('src');$('take').load();if(url)URL.revokeObjectURL(url);url='';file=null;cur=null}
+function dropTake(){for(const k of ['take','hear']){$(k).pause();$(k).removeAttribute('src');$(k).load()}if(url)URL.revokeObjectURL(url);url='';file=null;cur=null}
 async function openTake(t,bits){
   fromList=!bits;
-  dropTake(); cur=t; sure=false; $('shutTake').textContent='Close'; go('done'); $('save').disabled=true; $('saveMsg').textContent='Getting your video ready.';
+  dropTake(); cur=t; sure=false; $('shutTake').textContent='Close'; go('done'); $('save').disabled=true; $('saveMsg').textContent=t.solo?'Getting your recording ready.':'Getting your video ready.'; $('take').hidden=!!t.solo; $('tune').hidden=!t.solo; $('save').textContent=t.solo?'Save recording':'Save video'; $('again').textContent=t.solo?'Record again':'Film again';
   if(!bits)bits=await db('readonly',(_,b)=>b.getAll(span(t.id))).catch(()=>[]);
   if(cur!==t)return;
-  if(!bits.length){$('saveMsg').textContent='This take has no video in it.';return}
-  const webm=(t.type||'').includes('webm'); let b=new Blob(bits,{type:webm?'video/webm':'video/mp4'});
-  if(!webm)try{b=await Promise.race([tidy(b),wait(45000).then(()=>{throw 0})])}catch(e){console.warn('kept original file',e)}
+  if(!bits.length){$('saveMsg').textContent=t.solo?'This take has no sound in it.':'This take has no video in it.';return}
+  const webm=(t.type||'').includes('webm'); let b=new Blob(bits,{type:(t.solo?'audio/':'video/')+(webm?'webm':'mp4')});
+  if(!webm)try{b=await Promise.race([tidy(b,t.solo),wait(45000).then(()=>{throw 0})])}catch(e){console.warn('kept original file',e)}
   if(cur!==t)return;
   const d=new Date(t.id), two=n=>String(n).padStart(2,'0');
-  file=new File([b],`take-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.${webm?'webm':'mp4'}`,{type:b.type});
+  file=new File([b],`${t.solo?'voice':'take'}-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.${webm?'webm':t.solo?'m4a':'mp4'}`,{type:b.type});
   $('take').onloadedmetadata=()=>{if(cur===t&&!sure&&!t.saved&&!t.loose&&t.sound!==false)$('saveMsg').textContent=`${Math.min($('take').videoWidth,$('take').videoHeight)>=2160?'4K':Math.min($('take').videoWidth,$('take').videoHeight)+'p'}, ${Math.max(1,Math.round(b.size/1e6))} MB. Kept in Takes until you save or delete it.`};
-  url=URL.createObjectURL(file); $('take').src=url; $('save').disabled=false; if(!webm&&t.sound===undefined)hears(b).then(x=>{t.sound=x;if(x===false&&cur===t){if(t.studio){$('studio').checked=false;show()}$('saveMsg').textContent=t.studio?MUTE:'This take has no sound. Check that no other app is using the microphone, then film again.'}});
+  url=URL.createObjectURL(file); $(t.solo?'hear':'take').src=url; $('save').disabled=false; if(!webm&&t.sound===undefined)hears(b).then(x=>{t.sound=x;if(x===false&&cur===t){if(t.studio){$('studio').checked=false;show()}$('saveMsg').textContent=t.studio?MUTE:'This take has no sound. Check that no other app is using the microphone, then try again.'}});
   $('saveMsg').textContent=t.loose?LOOSE:t.saved?'You already saved this one.':'Kept in Takes until you save or delete it.';
 }
-const MUTE='This take has no sound. Studio sound is now off. Please film again.';
+const MUTE='This take has no sound. Studio sound is now off. Please try again.';
 const LOOSE='Your phone is low on space, so this take is not kept. Save it now.';
 function kept(m,sent){if(cur){cur.safe=true;if(sent){cur.saved=Date.now();putTake(cur)}}$('shutTake').textContent='Done';$('saveMsg').textContent=m}
 $('save').onclick=async()=>{
   if(!file)return;
   if((ios||android)&&navigator.canShare?.({files:[file]})){ // a computer's share menu has no way to save, so download there
-    try{await navigator.share({files:[file]});kept('Done. If you chose Save Video, it is in Photos.',true);return}
-    catch(e){if(e.name==='AbortError'){$('saveMsg').textContent='Not saved yet. Tap Save video, then choose Save Video.';return}
-      if(!cur.tried){cur.tried=true;$('saveMsg').textContent='The save menu did not open. Tap Save video once more.';return}}
+    try{await navigator.share({files:[file]});kept(cur?.solo?'Done. If you chose Save to Files, it is in the Files app.':'Done. If you chose Save Video, it is in Photos.',true);return}
+    catch(e){if(e.name==='AbortError'){$('saveMsg').textContent=cur.solo?'Not saved yet. Tap Save recording, then choose Save to Files.':'Not saved yet. Tap Save video, then choose Save Video.';return}
+      if(!cur.tried){cur.tried=true;$('saveMsg').textContent=`The save menu did not open. Tap ${$('save').textContent} once more.`;return}}
   }
   const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();kept(cur?.loose?'Saved to your Downloads folder.':'Saved to your Downloads folder. A copy stays in Takes.');
 };
 $('shutTake').onclick=()=>{
-  if(cur?.loose&&!cur.safe&&!sure){sure=true;$('shutTake').textContent='Delete take';$('saveMsg').textContent='This take is not kept anywhere. Tap Delete take to lose it, or Save video.';return}
+  if(cur?.loose&&!cur.safe&&!sure){sure=true;$('shutTake').textContent='Delete take';$('saveMsg').textContent=`This take is not kept anywhere. Tap Delete take to lose it, or ${$('save').textContent}.`;return}
   const list=fromList; dropTake(); home(); if(list)openTakes(); badge();
 };
-$('again').onclick=()=>{if(cur?.loose&&!cur.safe&&!sure){sure=true;$('saveMsg').textContent='This take is not kept anywhere. Save it first, or tap Film again to lose it.';return}dropTake();film()};
+$('again').onclick=()=>{if(cur?.loose&&!cur.safe&&!sure){sure=true;$('saveMsg').textContent=`This take is not kept anywhere. Save it first, or tap ${$('again').textContent} to lose it.`;return}const s=cur?.solo;dropTake();s?voice():film()};
 
 /* ---------- lists ---------- */
 function item(title,sub,open,del){
@@ -467,8 +481,8 @@ function item(title,sub,open,del){
 }
 async function openTakes(){
   const a=await allTakes(); go('shelf'); $('shelfT').textContent='Takes'; $('keepScript').hidden=true;
-  $('shelfN').textContent=a.length?'Kept on this phone. Saved ones clear themselves after 3 days.':'Nothing here yet. Every take you film lands here by itself.';
-  $('list').replaceChildren(...a.map(t=>item(t.name||'Take',`${new Date(t.id).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${t.secs?', '+clock(t.secs):', cut short'}${t.saved?', saved':', not saved'}`,()=>openTake(t),async()=>{await drop(t.id);openTakes()})));
+  $('shelfN').textContent=a.length?'Kept on this phone. Saved ones clear themselves after 3 days.':'Nothing here yet. Every take you film or record lands here by itself.';
+  $('list').replaceChildren(...a.map(t=>item(t.name||'Take',`${t.solo?'Voice, ':''}${new Date(t.id).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${t.secs?', '+clock(t.secs):', cut short'}${t.saved?', saved':', not saved'}`,()=>openTake(t),async()=>{await drop(t.id);openTakes()})));
 }
 function openScripts(){
   go('shelf'); $('shelfT').textContent='Scripts'; $('keepScript').hidden=!words()||scripts.includes(box.value.trim()); $('shelfN').textContent=scripts.length?'Tap one to load it.':'Save scripts here to use them again.';
@@ -504,7 +518,7 @@ function fromLink(){
   const h=location.hash; if(h==='#get'){if(!installed&&$('stage').hidden)openGet();return}
   if(!h.startsWith('#script=')||!$('stage').hidden)return;
   let s='';try{s=decodeURIComponent(h.slice(8)).slice(0,20000).trim()}catch{} history.replaceState(null,'','./'); if(!s){say('That script link was cut off. Copy the script and paste it here.');go('home');return}
-  const now=box.value.trim(); if(now&&now!==s&&!scripts.includes(now))scripts.unshift(now); box.value=s; show(); if($('done').hidden)go('home'); say(now&&now!==s?'Your script is in. The one you had is under Scripts.':'Your script is in. Tap Read and film when you\'re ready.');
+  const now=box.value.trim(); if(now&&now!==s&&!scripts.includes(now))scripts.unshift(now); box.value=s; show(); if($('done').hidden)go('home'); say(now&&now!==s?'Your script is in. The one you had is under Scripts.':'Your script is in. Film it, or just record your voice.');
 }
 addEventListener('hashchange',fromLink);
 $('guideGo').onclick=()=>go('home'); $('help').onclick=()=>go('guide');
@@ -554,7 +568,7 @@ document.fonts?.ready.then(()=>stage.hidden||layout());
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){if(timer){stopCount();label()}finish();return} // leaving the app cuts the camera, so end the take cleanly
   if(stage.hidden)return; awake();desk?.wake();
-  if(stream&&stream.getVideoTracks()[0]?.readyState!=='live'){home();say('The camera closed while you were away. Tap Read and film again.')}else if(stream)$('cam').play().catch(()=>{})
+  if(stream&&stream.getTracks().some(t=>t.readyState!=='live')){const s=solo;home();say(s?'The microphone closed while you were away. Tap Record my voice again.':'The camera closed while you were away. Tap Read and film again.')}else if(stream&&!solo)$('cam').play().catch(()=>{})
 });
 show(); if(fresh)go('guide'); fromLink();
 }
