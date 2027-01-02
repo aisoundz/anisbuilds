@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>10 Minute Workout: one mix, your coach on the beat | AnisBuilds</title>
+<meta name="description" content="A free 10 minute workout you can do with your phone locked. One continuous mix, and a coach who calls every move. No gear, no account.">
+<link rel="canonical" href="https://anisbuilds.com/workout/"><meta property="og:title" content="10 minutes. One mix."><meta property="og:description" content="Press play, lock your phone, and your coach calls every move. Free, no gear, no account."><meta property="og:url" content="https://anisbuilds.com/workout/"><meta property="og:type" content="website"><meta property="og:image" content="https://anisbuilds.com/workout/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Workout">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10223a">
+<style>
+@font-face{font-family:Outfit;font-weight:100 900;src:url(../outfit.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:100 900;src:url(../inter.woff2) format("woff2")}
+:root{color-scheme:light;--ink:#10223a;--hot:#ff7a1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#10223a;color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+main{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 14px max(14px,env(safe-area-inset-bottom));gap:8px;overflow:hidden}
+.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:0;transition:opacity 1.6s}.art.on{opacity:1}
+section{position:relative;width:100%;max-width:480px;margin:0 auto;border-radius:34px;padding:20px 22px}
+h1,.clock{font:600 44px/1 Outfit,system-ui,sans-serif;letter-spacing:-.03em;margin:0;text-wrap:balance}
+.coach{background:var(--hot)}.row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.clock{font-variant-numeric:tabular-nums;flex:none}
+#say{margin:14px 0 0;font-size:19px;font-weight:500;line-height:1.3;min-height:2.6em;text-wrap:balance}
+.play{background:var(--ink);color:#fff;padding-bottom:16px}
+.play p{margin:0}.song{font-weight:600;font-size:18px}.by{color:#b9cbdd;font-size:15px}
+#left{font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:6px 0 2px;background:none;cursor:pointer;--p:0%}
+input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#fff var(--p),#2a4463 var(--p))}
+input::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#fff var(--p),#2a4463 var(--p))}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:11px;background:#fff;margin-top:-7px}
+input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:11px;background:#fff}
+.ctl{display:flex;justify-content:center;align-items:center;gap:34px}
+button{font:inherit;border:0;cursor:pointer;color:#fff;background:none;width:56px;height:56px;border-radius:28px;display:grid;place-items:center;padding:0}
+#go{width:76px;height:76px;border-radius:38px;background:#fff;color:var(--ink)}#go:disabled{width:auto;padding:0 26px;font-weight:600;cursor:default}
+:focus-visible{outline:3px solid #4fb3e8;outline-offset:3px}
+#end,#home{position:absolute;z-index:1;left:20px;top:max(20px,env(safe-area-inset-top));width:auto;height:48px;padding:0 22px;background:var(--ink);color:#fff;border-radius:24px;font-weight:600;text-decoration:none;display:grid;place-items:center}
+[hidden]{display:none!important}
+.full{position:fixed;inset:0;z-index:2;background:#4fb3e8;display:flex;justify-content:center;overflow:auto}
+.full>div{width:100%;max-width:480px;min-height:100%;display:flex;flex-direction:column}
+.top{padding:max(22px,env(safe-area-inset-top)) 22px 0}.days{display:flex;gap:7px}.days i{width:15px;height:15px;border-radius:8px;border:2px solid var(--ink)}.days i.on{background:var(--ink)}
+.top .row{align-items:center;font-weight:600;font-size:17px}
+#time{font-size:min(36vw,172px);letter-spacing:-.03em;line-height:.9;margin:12px 0 0 -.03em}
+#cheer{font-size:20px;font-weight:600;line-height:1.28;margin:14px 0 0;text-wrap:balance}
+#sky{flex:1 1 210px;min-height:210px;display:flex;align-items:flex-end;justify-content:center;gap:5px;padding:20px 14px 0}
+#sky button{flex:1;max-width:84px;width:auto;height:100%;border-radius:0;display:flex;align-items:flex-end}
+#sky span{display:block;width:100%;border-radius:14px 14px 0 0;background-size:cover;background-position:50% 40%;transition:height .35s}
+.foot{background:var(--ink);color:#fff;padding:18px 22px max(14px,env(safe-area-inset-bottom));box-shadow:0 0 0 100vmax var(--ink);clip-path:inset(0 -100vmax)}.foot p{margin:0;color:#b9cbdd;font-size:15px}
+#pick{font:600 30px/1.05 Outfit,system-ui,sans-serif;letter-spacing:-.03em;margin:5px 0 16px}
+.big{width:100%;height:64px;border-radius:32px;background:var(--hot);color:var(--ink);font-weight:600;font-size:20px}.plain{width:100%;height:50px;font-weight:600}
+#card{background:var(--ink);color:#fff}#card>div{padding:max(18px,env(safe-area-inset-top)) 22px max(14px,env(safe-area-inset-bottom));align-items:center;gap:12px}
+#pic{display:block;flex:1 1 0;min-height:260px;max-width:100%;aspect-ratio:9/16;object-fit:contain;border-radius:22px;-webkit-touch-callout:default}#hint{margin:0;text-align:center;font-size:16px;text-wrap:balance}
+@media(max-height:620px){h1,.clock{font-size:34px}#say{font-size:17px}section{padding:14px 20px}#sky{min-height:130px;flex-basis:130px;padding-top:12px}.top{padding-top:12px}#time{font-size:min(30vw,120px)!important;margin-top:4px}#cheer{font-size:17px;margin-top:6px}#pick{margin:2px 0 10px;font-size:26px}.big{height:54px}.plain{height:44px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main>
+<div id="arts" aria-hidden="true"></div><a id="home" href="/">AnisBuilds</a><button id="end" hidden>End</button>
+<section class="coach"><div class="row"><h1 id="move">10 minutes, one mix</h1><span class="clock" id="clock"></span></div>
+<p id="say" aria-live="polite">Press play, lock your phone and put it down. Your coach calls every move. Stop if anything hurts.</p></section>
+<section class="play" aria-label="Player"><div class="row"><div><p class="song" id="song">Midnight Party</p><p class="by">AnisBuilds</p></div><p id="left">10:00</p></div>
+<input type="range" id="bar" min="0" max="600" step="1" value="0" aria-label="Place in the workout">
+<div class="ctl"><button id="prev" aria-label="Previous song"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4L8 12l11 8zM4 4h3v16H4z"/></svg></button>
+<button id="go" disabled>Loading</button>
+<button id="next" aria-label="Next song"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4l11 8-11 8zM17 4h3v16h-3z"/></svg></button></div></section>
+</main>
+<div class="full" id="fin" role="dialog" aria-modal="true" aria-labelledby="time" hidden><div>
+<div class="top"><div class="row"><span id="day"></span><span class="days" id="days" role="img"></span></div><h1 id="time"></h1><p id="cheer"></p></div>
+<div id="sky" role="group" aria-label="Pick the song that got you through"></div>
+<div class="foot"><p>Which song got you through?</p><h2 id="pick" aria-live="polite"></h2><button class="big" id="share">Share it</button><button class="plain" id="again">Done</button></div></div></div>
+<div class="full" id="card" role="dialog" aria-modal="true" aria-label="Your card" hidden><div><img id="pic" alt=""><p id="hint">Making your card</p><button class="big" id="save" hidden>Save the picture</button><button class="plain" id="back">Back</button></div></div>
+<script>
+{
+const $ = id => document.getElementById(id), END = 600, BYTES = 9601035;
+// Songs: where each one takes over in the mix, its title and its picture.
+const SONGS = [[0,'Midnight Party','party'],[60,'Laser Crush','laser'],[138,'Lumen Pulse','lumen'],[208.5,'Aurora Rise','aurora'],[279,'Runway Crush','runway'],[360,'Concrete Block','concrete'],[451,'Steel Slide','steel'],[540,'Slow Study','study']];
+// The workout: 1 minute warm up, 8 rounds of 40 seconds on and 20 off, 1 minute cool down.
+const MOVES = ['Slow squats','Push-ups','Reverse lunges','Mountain climbers','Squat jumps','Plank shoulder taps','High knees','Push-ups'];
+const PLAN = [[0,30,"World's greatest stretch"],[30,60,'Inchworms']];
+MOVES.forEach((m, k) => { const s = 60 + 60 * k; PLAN.push([s, s + 40, m], [s + 40, k < 7 ? s + 60 : 540, k < 7 ? 'Rest' : 'Breathe']); });
+PLAN.push([540,568,'Down dog'],[568,592,'Cobra'],[592,600,'Workout done']);
+const ICON = { play: '<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg>', pause: '<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>' };
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const au = new Audio(); au.preload = 'auto'; let lines = [], si = -1, started = false, note = '', noteTill = 0; const pics = {};
+SONGS.forEach(s => { const i = new Image(); i.src = s[2] + '.jpg'; i.className = 'art'; i.alt = ''; $('arts').append(i); });
+const set = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
+const MS = navigator.mediaSession;
+function card() { if (!MS || !self.MediaMetadata) return; const s = SONGS[si]; MS.metadata = new MediaMetadata({ title: s[1], artist: 'AnisBuilds', album: '10 Minute Workout', artwork: pics[s[2]] ? [{ src: pics[s[2]], sizes: '512x512', type: 'image/jpeg' }] : [] }); }
+function place() { try { MS && MS.setPositionState && MS.setPositionState({ duration: END, position: Math.min(END, au.currentTime), playbackRate: 1 }); } catch (e) { /* not supported */ } }
+function draw() {
+  const t = Math.min(END, au.currentTime), k = Math.max(0, SONGS.findLastIndex(s => t >= s[0]));
+  if (k !== si) { si = k; set('song', SONGS[k][1]); [...$('arts').children].forEach((a, i) => a.classList.toggle('on', i === k)); card(); }
+  set('left', mmss(END - t)); $('bar').value = t; $('bar').style.setProperty('--p', t / 6 + '%');
+  if (!started) return; $('home').hidden = true; $('end').hidden = ran() < 15;
+  const p = PLAN.find(x => t < x[1]) || PLAN[PLAN.length - 1], nx = PLAN[PLAN.indexOf(p) + 1];
+  set('move', p[2]); set('clock', p[2] === 'Workout done' ? '' : String(Math.ceil(p[1] - t)));
+  const c = lines.findLast(l => t >= l[0] && !/^([123]|Next up|40 seconds)$/.test(l[2]) && !PLAN.some(x => x[2] === l[2] && l[2] !== 'Workout done') && t < l[1] + 4);
+  set('say', Date.now() < noteTill ? note : c ? c[2] : p[2] === 'Rest' && nx ? 'Next up: ' + nx[2] : '');
+}
+// How long the music really played, and how much of each song. Skipped parts don't count.
+const heard = (a = 0, b = 1e9) => { let n = 0; for (let i = 0; i < au.played.length; i++) n += Math.max(0, Math.min(b, au.played.end(i)) - Math.max(a, au.played.start(i))); return n; };
+const ran = () => { const n = heard(); return n > END - 3 ? END : Math.floor(n); };
+const face = () => { $('go').innerHTML = au.paused ? ICON.play : ICON.pause; $('go').setAttribute('aria-label', au.paused ? 'Play' : 'Pause'); if (MS) MS.playbackState = au.paused ? 'paused' : 'playing'; };
+const play = () => { started = true; if (au.ended) au.currentTime = 0; return au.play().then(() => { card(); place(); }).catch(() => { note = "The phone didn't let it start. Press play once more."; noteTill = Date.now() + 6000; draw(); }); };
+const jump = d => { const to = d < 0 ? (au.currentTime - SONGS[si][0] > 4 ? si : Math.max(0, si - 1)) : Math.min(SONGS.length - 1, si + 1); au.currentTime = SONGS[to][0]; place(); draw(); };
+$('go').onclick = () => au.paused ? play() : au.pause(); $('prev').onclick = () => jump(-1); $('next').onclick = () => jump(1);
+$('bar').oninput = e => { au.currentTime = +e.target.value; place(); draw(); };
+au.addEventListener('ended', () => finish()); $('end').onclick = () => { au.pause(); finish(); };
+['play', 'pause', 'ended'].forEach(e => au.addEventListener(e, () => { face(); draw(); })); au.addEventListener('timeupdate', draw);
+if (MS) for (const [n, f] of [['play', play], ['pause', () => au.pause()], ['previoustrack', () => jump(-1)], ['nexttrack', () => jump(1)], ['seekto', d => { au.currentTime = d.seekTime; place(); draw(); }]]) try { MS.setActionHandler(n, f); } catch (e) { /* not supported */ }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });
+// ---- The finish. Every song you trained to is a building. How tall it is depends on how hard that part of the workout was and how much of it you did.
+const TALL = [40, 58, 66, 74, 80, 84, 84, 34]; let city = [], best = 0, total = 0, tall = {}, file = null;
+const wk = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x.getTime(); };
+function log(add) { let L = []; try { L = JSON.parse(localStorage.getItem('ab.workouts') || '[]'); if (!Array.isArray(L)) L = []; if (add) { L.push(add); localStorage.setItem('ab.workouts', JSON.stringify(L.slice(-400))); } } catch (e) { if (add) L = [add]; } return L; }
+function finish() {
+  if (!$('fin').hidden) return; total = ran(); const now = new Date();
+  city = SONGS.map((s, i) => { const to = i < 7 ? SONGS[i + 1][0] : END; return { i, name: s[1], art: s[2], part: heard(s[0], to) / (to - s[0]) }; }).filter(c => c.part > .05).map(c => ({ ...c, h: Math.max(14, TALL[c.i] * Math.min(1, c.part * 1.05)) }));
+  if (!city.length) return; best = city.indexOf(city.reduce((a, b) => b.h > a.h ? b : a));
+  const week = log(total >= 60 ? { at: now.getTime(), s: total } : null).filter(x => wk(new Date(x.at)) === wk(now)), on = new Set(week.map(x => (new Date(x.at).getDay() + 6) % 7)), n = week.length;
+  set('day', now.toLocaleDateString('en-US', { weekday: 'long' })); set('time', mmss(total)); $('time').style.fontSize = total < 600 ? 'min(44vw,210px)' : '';
+  set('cheer', total < 60 ? 'You showed up. Appreciate you.' : n < 2 ? 'Great work. First one this week. Appreciate you.' : `Great work. That's ${n} this week. Appreciate you.`);
+  $('days').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(d => `<i class="${on.has(d) ? 'on' : ''}"></i>`).join(''); $('days').setAttribute('aria-label', `Trained on ${on.size} ${on.size === 1 ? 'day' : 'days'} this week`);
+  $('sky').innerHTML = city.map((c, k) => `<button data-k="${k}" aria-label="${c.name}"><span style="background-image:url(${c.art}.jpg)"></span></button>`).join(''); choose(best); $('fin').hidden = false; $('share').focus({ preventScroll: true });
+}
+function choose(k) { best = k; file = null; set('pick', city[k].name); [...$('sky').children].forEach((b, i) => { b.setAttribute('aria-pressed', i === k); b.firstChild.style.height = (i === k ? 100 : city[i].h * .9) + '%'; }); }
+$('sky').onclick = e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.k); };
+$('again').onclick = () => { $('fin').hidden = true; const src = au.src; au.src = src; au.currentTime = 0; started = false; si = -1; $('end').hidden = true; $('home').hidden = false; set('move', '10 minutes, one mix'); set('clock', ''); set('say', 'Ready when you are. Press play, lock your phone and put it down.'); face(); draw(); };
+// The picture: 1080 by 1920, the size of an Instagram or TikTok story.
+async function paint() {
+  await Promise.all(['600 400px Outfit', '600 42px Inter'].map(f => document.fonts.load(f, '10:00 Done').catch(() => {})));
+  for (const c of city) if (!tall[c.art]) { const im = new Image(); im.src = await url(await (await fetch(c.art + '.jpg')).blob()); await im.decode(); tall[c.art] = im; }
+  const cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = 1080; cv.height = 1920; x.fillStyle = '#4fb3e8'; x.fillRect(0, 0, 1080, 1920); x.fillStyle = '#10223a'; x.textBaseline = 'alphabetic';
+  const write = (t, px, left, y, max, sp) => { let p = px; do { x.font = `600 ${p}px Outfit, sans-serif`; if ('letterSpacing' in x) x.letterSpacing = -p * sp + 'px'; p -= 4; } while (x.measureText(t).width > max && p > 30); x.fillText(t, left, y); };
+  write('AnisBuilds Music', 48, 84, 290, 400, .02); x.textAlign = 'right'; write('anisbuilds.com/workout', 44, 996, 290, 490, .01); x.textAlign = 'left';
+  write(mmss(total), total < 600 ? 430 : 388, 70, 640, 950, .06); write(`Done. ${city[best].name}`, 80, 84, 800, 912, .03); write('got me through it.', 80, 84, 884, 912, .03);
+  const n = city.length, gap = 16, w = Math.min(190, (1000 - gap * (n - 1)) / n), x0 = (1080 - w * n - gap * (n - 1)) / 2;
+  city.forEach((c, i) => { const h = 900 * (i === best ? 1 : c.h / 100 * .9), l = x0 + i * (w + gap), t = 1920 - h, im = tall[c.art], k = Math.max(w / im.width, h / im.height); x.save(); x.beginPath(); x.moveTo(l, 1920); x.lineTo(l, t + 40); x.arcTo(l, t, l + 40, t, 40); x.arcTo(l + w, t, l + w, t + 40, 40); x.lineTo(l + w, 1920); x.closePath(); x.clip(); x.drawImage(im, l + (w - im.width * k) / 2, t + (h - im.height * k) * .4, im.width * k, im.height * k); x.restore(); });
+  return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(Error('no picture')), 'image/png'));
+}
+const pic = () => new File([file], 'my-workout.png', { type: 'image/png' }), sheet = () => { try { return !!navigator.canShare && navigator.canShare({ files: [pic()] }); } catch (e) { return false; } };
+$('share').onclick = async () => {
+  $('card').hidden = false; $('save').hidden = true;
+  if (!file) { $('pic').removeAttribute('src'); set('hint', 'Making your card'); try { file = await paint(); $('pic').src = await url(file); $('pic').alt = `${mmss(total)}. Done. ${city[best].name} got me through it. AnisBuilds Music.`; } catch (e) { set('hint', "The card didn't come out. Go back and press Share it again."); return; } }
+  set('hint', 'Made to fit your story.'); set('save', sheet() ? 'Post it or save it' : 'Save the picture'); $('save').hidden = false;
+};
+$('save').onclick = async () => {
+  if (sheet()) { try { await navigator.share({ files: [pic()] }); set('hint', 'Appreciate you. Tag @anis.builds so we can see it.'); } catch (e) { if (e.name !== 'AbortError') set('hint', 'Press and hold the picture to save it instead.'); } return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = 'my-workout.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); set('hint', 'Saved. Tag @anis.builds so we can see it.');
+};
+$('back').onclick = () => { $('card').hidden = true; };
+const url = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+// Download the whole mix before it starts, so it keeps playing with no signal.
+async function load() {
+  fetch('mix.json').then(r => r.json()).then(d => { lines = d.captions; }).catch(() => {});
+  let box = null, r = null; try { box = await caches.open('ab-workout'); r = await box.match('workout.mp3?v=1'); if (r && +r.headers.get('x-size') !== BYTES) r = null; } catch (e) { /* private mode */ }
+  const kept = !!r; if (!r) r = await fetch('workout.mp3?v=1'); if (!r.ok) throw Error(r.status); let got = 0; const parts = [];
+  if (r.body) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $('go').textContent = `Loading ${Math.min(99, Math.round(got / BYTES * 100))}%`; } } else parts.push(await r.arrayBuffer());
+  const mix = new Blob(parts, { type: 'audio/mpeg' }); if (box && !kept) box.put('workout.mp3?v=1', new Response(mix, { headers: { 'Content-Type': 'audio/mpeg', 'x-size': mix.size } })).catch(() => {});
+  au.src = URL.createObjectURL(mix); $('go').disabled = false; face();
+  for (const s of SONGS) try { pics[s[2]] = await url(await (await fetch(s[2] + '-sq.jpg')).blob()); if (s === SONGS[si]) card(); } catch (e) { /* the lock screen goes without a picture */ }
+}
+draw(); load().catch(() => { $('go').textContent = 'Reload to try again'; set('say', "The mix didn't load. Check your signal and reload this page."); });
+}
+</script></body></html>
